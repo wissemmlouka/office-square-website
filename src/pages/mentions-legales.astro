@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { config } from '../config';
+---
+<Base title="Mentions légales" description="Mentions légales du site Office Square." page="legal" noindex crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Mentions légales' }]}>
+  <div class="wrap"><div class="lh"><h1>Mentions légales</h1></div><div class="prose">
+    {config.maquette && <p class="hint">Cette version est une maquette de proposition. Elle n’est ni éditée ni validée par Office Square.</p>}
+    <h2>Éditeur</h2><p>Office Square, enseigne du Groupe Hammami. {config.address}. Téléphone : {config.phoneDisplay}. E-mail : {config.email}.</p>
+    <p>Raison sociale, registre du commerce, matricule fiscal et directeur de publication : informations à venir, à fournir par l’entreprise.</p>
+    <h2>Hébergement</h2><p>Informations à venir.</p>
+    <h2>Photos et marques</h2><p>Les photos de produits et les logos appartiennent à Office Square et à ses fournisseurs. Les photos d’ambiance présentent les gammes, pas des réalisations de l’entreprise.</p>
+    <h2>Informations sur les produits</h2><p>Les caractéristiques viennent des fiches publiées par Office Square. Dimensions, disponibilité et prix sont confirmés par un conseiller avant toute commande.</p>
+  </div></div>
+</Base>

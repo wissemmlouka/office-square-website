@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { categories, COLOURS } from '../data/categories';
+import { inCategory } from '../data/catalogue';
+const has = new Set(inCategory('sieges').flatMap((f) => f.refs.flatMap((r) => (r.colours ?? []).map((c) => c.group as string))));
+const uses: [string, string][] = [['travail', 'Travailler toute la journée'], ['direction', 'Équiper un bureau de direction'], ['reunion-accueil', 'Recevoir ou se réunir'], ['formation', 'Une salle de formation']];
+const q: { n: string; t: string; use: string; o: [string, string][] }[] = [
+  { n: 'tete', t: 'Vous adossez-vous souvent ?', use: 'travail', o: [['', 'Peu importe'], ['Avec', 'Oui, avec un appui-tête'], ['Sans', 'Non, sans appui-tête']] },
+  { n: 'bras', t: 'Quels accoudoirs ?', use: 'travail', o: [['', 'Peu importe'], ['4D', 'Réglables partout (4D)'], ['Fixes', 'Fixes, plus simples']] },
+  { n: 'lomb', t: 'Le bas du dos', use: 'travail', o: [['', 'Peu importe'], ['Réglable', 'Soutien réglable']] },
+  { n: 'haut', t: 'Hauteur du dossier', use: 'direction', o: [['', 'Peu importe'], ['Haut', 'Haut'], ['Moyen', 'Moyen']] },
+  { n: 'matiere', t: 'Matière', use: 'direction', o: [['', 'Peu importe'], ['Cuir', 'Cuir']] },
+  { n: 'pied', t: 'Comment la chaise se pose', use: 'reunion-accueil', o: [['', 'Peu importe'], ['Roulettes', 'Sur roulettes'], ['4 pieds', 'Sur quatre pieds'], ['Luge', 'Sur une luge'], ['4 branches', 'Sur un pied central']] },
+  { n: 'pliante', t: 'La salle change-t-elle d’usage ?', use: 'formation', o: [['', 'Non'], ['Oui', 'Oui, chaises pliantes']] },
+  { n: 'tablette', t: 'Pour prendre des notes', use: 'formation', o: [['', 'Sur une table'], ['Oui', 'Sur une tablette intégrée']] },
+  { n: 'struct', t: 'Structure', use: 'travail formation', o: [['', 'Peu importe'], ['Noire', 'Noire'], ['Claire', 'Claire']] },
+];
+void categories;
+---
+<Base title="Trouver mon siège" description="Quelques questions simples pour trouver le siège de bureau adapté à votre usage." page="finder" current="sieges" crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Sièges', href: '/sieges/' }, { name: 'Trouver mon siège' }]}>
+  <div class="wrap">
+    <div class="lh"><h1>Trouver mon siège</h1><p class="lead">Répondez à ce qui compte pour vous. Les sièges changent à chaque réponse.</p></div>
+    <div class="finder" data-root>
+      <form class="q" onsubmit="return false">
+        <fieldset class="plain" data-any><legend class="lg">Pour quoi faire ?</legend><div class="chips">{uses.map(([v, t], i) => <label class="chip"><input type="radio" name="usage" value={v} checked={i === 0} />{t}</label>)}</div></fieldset>
+        {q.map((x) => <fieldset class="plain" data-for={x.use} hidden={!x.use.split(' ').includes('travail')}><legend class="lg">{x.t}</legend><div class="chips">{x.o.map(([v, t], i) => <label class="chip"><input type="radio" name={x.n} value={v} checked={i === 0} />{t}</label>)}</div></fieldset>)}
+        <fieldset class="plain" data-for="travail direction reunion-accueil formation"><legend class="lg">Couleur</legend><div class="chips"><label class="chip"><input type="radio" name="couleur" value="" checked />Toutes</label>{COLOURS.filter((c) => has.has(c)).map((c) => <label class="chip"><input type="radio" name="couleur" value={c} />{c}</label>)}</div></fieldset>
+      </form>
+      <div><h2 data-count style="margin-bottom:20px"></h2><div data-out></div></div>
+    </div>
+  </div>
+</Base>

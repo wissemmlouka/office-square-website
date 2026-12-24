@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import { guides } from '../../data/conseils';
+import type { Guide } from '../../data/conseils';
+import { url } from '../../data/images';
+export const getStaticPaths = () => guides.map((g) => ({ params: { slug: g.slug }, props: { g } }));
+const { g } = Astro.props as { g: Guide };
+const enc = (h: string) => { const [a, q] = h.split('?'); return url(a) + (q ? '?' + q.split('&').map((x) => x.split('=').map(encodeURIComponent).join('=')).join('&') : ''); };
+// Position des repères sur la photo du siège Star Ergo, en pourcentage.
+const steps: [string, string, number, number][] = [
+  ['La hauteur', 'Asseyez-vous au fond, pieds à plat. Les cuisses ne doivent pas être comprimées. Vérifiez aussi la hauteur du plateau : les épaules restent basses.', 39, 66],
+  ['La profondeur de l’assise', 'Le dos contre le dossier, le bord avant ne doit pas toucher l’arrière des genoux. Si l’assise coulisse, avancez-la ou reculez-la.', 66, 57],
+  ['Le dossier', 'Plus droit pour écrire, un peu incliné pour lire ou téléphoner. Changez de position dans la journée plutôt que de chercher la posture parfaite.', 47, 28],
+  ['Le soutien lombaire', 'Il se place au creux du dos. S’il vous pousse en avant, il est trop haut ou trop marqué.', 44, 43],
+  ['Les accoudoirs', 'À hauteur des coudes, bras relâchés. Ils ne doivent pas empêcher d’approcher du bureau.', 64, 44],
+  ['L’appui-tête', 'La tête le trouve en s’adossant, sans avancer le menton. Il sert à se reposer, pas à travailler.', 51, 12],
+];
+---
+<Base title={g.title} description={g.intro} page="guide" current="conseils" crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Conseils', href: '/conseils/' }, { name: g.title }]} jsonld={[{ '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.intro, inLanguage: 'fr', publisher: { '@type': 'Organization', name: 'Office Square' } }]}>
+  <article class="wrap">
+    <div class="lh"><h1 style="max-width:16em">{g.title}</h1><p class="lead">{g.intro}</p></div>
+    {g.body ? (
+      <div class="guide">
+        <div class="prose">{g.body.map((b) => <><h2 style="margin-top:12px">{b.h}</h2>{b.p?.map((p) => <p>{p}</p>)}{b.l && <ul>{b.l.map((l) => <li>{l}</li>)}</ul>}</>)}</div>
+        <div class="fig"><Img id={g.image} alt="" eager sizes="(min-width:1000px) 38vw, 100vw" /></div>
+      </div>
+    ) : (
+      <div class="guide" data-guide>
+        <div class="fig"><div class="spot"><Img id="4469" alt="Siège Star Ergo avec six repères de réglage" eager high sizes="(min-width:1000px) 55vw, 100vw" />{steps.map(([t, , x, y], i) => <button type="button" data-n={i + 1} style={`left:${x}%;top:${y}%`} aria-pressed="false" aria-label={`Réglage ${i + 1} : ${t}`}></button>)}</div><p class="small mute" style="margin-top:8px">Siège <a href={url('/produit/star-ergonomique/')}>Star Ergo</a>. Touchez un repère pour lire le geste.</p></div>
+        <ol class="reg">{steps.map(([t, p]) => <li><h2>{t}</h2><p>{p}</p></li>)}</ol>
+      </div>
+    )}
+    <p style="display:flex;flex-wrap:wrap;gap:12px;margin-top:44px;max-width:none">{g.links.map(([h, t], i) => <a class={i ? 'btn alt' : 'btn'} href={enc(h)}>{t}</a>)}</p>
+    <p class="small mute" style="margin-top:28px">D’après les articles du blog Office Square.</p>
+  </article>
+</Base>

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-hors-ligne/
+.astro/
+test-results/
+playwright-report/
+.env
+public/app.js
+public/data.js

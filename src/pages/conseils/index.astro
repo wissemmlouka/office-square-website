@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import { guides } from '../../data/conseils';
+import { url } from '../../data/images';
+---
+<Base title="Conseils pour aménager son bureau" description="Régler son siège, lire une fiche technique, répartir un budget : les conseils d’Office Square." page="conseils" current="conseils" crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Conseils' }]}>
+  <div class="wrap"><div class="lh"><h1>Conseils</h1><p class="lead">Des réponses courtes aux questions qu’on se pose avant de choisir.</p></div>
+    <div class="duo">{guides.map((g, i) => <article class="panel"><div class="ph"><Img id={g.image} alt="" pos={g.pos} eager={i < 2} sizes="(min-width:700px) 50vw, 100vw" /></div><div class="tx"><h2 style="font-size:28px">{g.title}</h2><p>{g.intro}</p><a class="link" href={url(`/conseils/${g.slug}/`)}>Lire en {g.minutes} minutes<span class="vh"> : {g.title}</span></a></div></article>)}</div>
+  </div>
+</Base>

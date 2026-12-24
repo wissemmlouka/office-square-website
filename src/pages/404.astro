@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import { categories } from '../data/categories';
+import { url } from '../data/images';
+---
+<Base title="Page introuvable" description="Cette page n’existe pas ou a changé d’adresse." page="404" noindex>
+  <div class="wrap"><div class="lh"><h1>Cette page n’est plus là</h1><p class="lead">L’adresse a peut-être changé. Cherchez un produit ou repartez d’un rayon.</p><div class="chips">{categories.map((c) => <a class="chip" href={url(`/${c.slug}/`)}>{c.name}</a>)}</div></div></div>
+</Base>

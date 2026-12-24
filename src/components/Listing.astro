@@ -1,0 +1,50 @@
+---
+import type { Category, Sub } from '../data/categories';
+import { inCategory, refFacets } from '../data/catalogue';
+import { url } from '../data/images';
+import Base from '../layouts/Base.astro';
+import Card from './Card.astro';
+import Icon from './Icon.astro';
+interface Props { c: Category; sub?: Sub }
+const { c, sub } = Astro.props;
+const list = inCategory(c.cat, sub?.slug);
+const defs = c.filters.filter((d) => (sub ? !d.subs || d.subs.includes(sub.slug) : !d.subs))
+  .map((d) => ({ ...d, known: list.filter((f) => f.refs.some((r) => (refFacets(f, r) as Record<string, unknown>)[d.key] != null && String((refFacets(f, r) as Record<string, unknown>)[d.key]) !== '')).length }))
+  .filter((d) => d.known > 1);
+const name = sub?.name ?? c.name;
+const long = c.cat === 'bureaux' || c.cat === 'tables';
+const crumbs = [{ name: 'Accueil', href: '/' }, ...(sub ? [{ name: c.name, href: `/${c.slug}/` }] : []), { name }];
+---
+<Base title={`${name} à Tunis`} description={`${sub?.intro ?? c.intro} ${list.length} modèles Office Square, prix confirmé par un conseiller.`} page="liste" current={c.slug} crumbs={crumbs}>
+  <div class="wrap" data-listing>
+    <div class="lh">
+      <h1>{name}</h1>
+      <p class="lead">{sub?.intro ?? c.intro}</p>
+      {c.subs.length > 0 && <nav class="chips" aria-label={`Rubriques ${c.name}`}><a class="chip" href={url(`/${c.slug}/`)} aria-current={!sub ? 'page' : undefined}>Tout</a>{c.subs.map((s) => <a class="chip" href={url(`/${c.slug}/${s.slug}/`)} aria-current={sub?.slug === s.slug ? 'page' : undefined}>{s.name}</a>)}</nav>}
+      {c.cat === 'sieges' && (!sub || sub.slug === 'travail') && <a class="link" href={url('/trouver-mon-siege/')}>Pas sûr ? Répondez à cinq questions</a>}
+    </div>
+    <div class="shop">
+      <div class="filters" role="group" aria-label="Filtres">
+        {defs.map((d) => <fieldset data-facet={d.key} data-label={d.label}><legend>{d.label}</legend>{d.values.map((v) => <label class="fv"><input type="checkbox" name={d.key} value={v} /><span>{v}</span><span class="q"></span></label>)}</fieldset>)}
+      </div>
+      <div>
+        <div class="bar2">
+          <p class="cnt">{list.length} produits</p>
+          <button class="btn alt fbtn" type="button" data-fopen><Icon name="filter" /><span>Filtrer<span data-nf></span></span></button>
+          <label class="sel"><span class="vh">Trier par</span><select data-sort><option value="choix">Notre sélection</option><option value="nom">Nom, de A à Z</option>{long && <><option value="court">Du plus court au plus long</option><option value="long">Du plus long au plus court</option></>}</select></label>
+        </div>
+        <div class="on"></div>
+        <div class="grid">{list.map((f, i) => <Card f={f} h="h2" eager={i < 4} sizes="(min-width:1240px) 24vw, (min-width:700px) 33vw, 50vw" />)}</div>
+        <div class="none" hidden></div>
+        <p style="margin-top:32px;max-width:none;text-align:center"><button class="btn line" type="button" data-moreb hidden></button></p>
+      </div>
+    </div>
+    <dialog id="filtres" class="side left" aria-label="Filtres">
+      <div class="dh"><h2>Filtrer</h2><button class="x" type="button" data-close aria-label="Fermer les filtres"><Icon name="close" /></button></div>
+      <div class="db filters" data-sheet style="display:block">
+        {defs.map((d) => <fieldset data-label={d.label}><legend>{d.label}</legend>{d.values.map((v) => <label class="fv" style="min-height:46px"><input type="checkbox" name={`m-${d.key}`} value={v} /><span>{v}</span><span class="q"></span></label>)}</fieldset>)}
+      </div>
+      <div class="df" style="grid-template-columns:auto 1fr"><button class="btn alt" type="button" data-clear>Tout effacer</button><button class="btn" type="button" data-apply>Voir les produits</button></div>
+    </dialog>
+  </div>
+</Base>

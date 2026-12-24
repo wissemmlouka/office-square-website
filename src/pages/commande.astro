@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Field from '../components/Field.astro';
+import Send from '../components/Send.astro';
+import { config } from '../config';
+import { gouvernorats } from '../data/gouvernorats';
+---
+<Base title="Finaliser la commande" description="Vos coordonnées et le mode de réception." page="commande" noindex crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Panier', href: '/panier/' }, { name: 'Commande' }]}>
+  <div class="wrap">
+    <div class="lh"><h1>Vos coordonnées</h1></div>
+    <div data-root>
+      <div class="cartp">
+        <form class="form" novalidate>
+          <div class="errs" role="alert" hidden></div>
+          <fieldset><legend>Vous êtes</legend><div class="two">
+            <label class="pickc"><input type="radio" name="type" value="particulier" checked /><b>Un particulier</b><span>Pour la maison ou un bureau personnel</span></label>
+            <label class="pickc"><input type="radio" name="type" value="entreprise" /><b>Une entreprise</b><span>Société, cabinet, association</span></label></div>
+          </fieldset>
+          <fieldset><legend>Vous joindre</legend>
+            <Field n="nom" label="Nom et prénom" auto="name" />
+            <Field n="tel" label="Téléphone" type="tel" auto="tel" mode="tel" ph="29 754 684" />
+            <Field n="email" label="E-mail" type="email" auto="email" mode="email" opt wide />
+            <div class="field w" data-if="type=entreprise" hidden style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px var(--g)">
+              <Field n="societe" label="Nom de l’entreprise" auto="organization" />
+              <Field n="matricule" label="Matricule fiscal" opt hint="Utile pour le devis et la facture. Exemple : 1234567A/A/M/000" warn max={30} />
+            </div>
+          </fieldset>
+          <fieldset><legend>Réception</legend>
+            <div class="two">
+              <label class="pickc"><input type="radio" name="mode" value="livraison" checked /><b>Livraison</b><span>Délai et frais confirmés par un conseiller</span></label>
+              <label class="pickc"><input type="radio" name="mode" value="retrait" /><b>Retrait au showroom</b><span>Route de La Marsa, Tunis</span></label></div>
+            <div class="field w" data-if="mode=livraison" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px var(--g)">
+              <Field n="gouvernorat" label="Gouvernorat" options={gouvernorats} auto="address-level1" />
+              <Field n="ville" label="Ville ou délégation" auto="address-level2" />
+              <Field n="adresse" label="Adresse" opt auto="street-address" />
+            </div>
+            <div class="field w" data-if="mode=retrait" hidden><p>{config.address}. {config.hours.map((h) => `${h.days}, ${h.open}`).join('. ')}. Attendez la confirmation d’un conseiller avant de vous déplacer.</p></div>
+          </fieldset>
+          <fieldset><legend>Précisions</legend>
+            <Field n="date" label="Date souhaitée" type="date" opt hint="Sans engagement, à confirmer." />
+            <Field n="message" label="Message" area opt wide ph="Étage, accès, montage, questions…" />
+          </fieldset>
+          <div><Send label="Envoyer par WhatsApp" /></div>
+        </form>
+        <aside class="sum" aria-label="Votre panier"><h2>Votre panier</h2><div data-sum style="display:grid;gap:18px"></div></aside>
+      </div>
+      <div class="empty" data-after hidden>
+        <h2 tabindex="-1">Votre message est prêt</h2>
+        <p>Il s’est ouvert dans WhatsApp ou dans votre messagerie. Appuyez sur Envoyer pour le transmettre à Office Square. Votre panier reste enregistré jusque-là.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px"><button class="btn" type="button" data-yes>Oui, je l’ai envoyé</button><button class="btn line" type="button" data-send="whatsapp">Rouvrir WhatsApp</button><button class="btn line" type="button" data-send="copie">Copier le message</button><button class="link" type="button" data-back>Modifier ma demande</button></div>
+      </div>
+    </div>
+  </div>
+</Base>

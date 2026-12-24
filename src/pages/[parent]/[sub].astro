@@ -1,0 +1,8 @@
+---
+import Listing from '../../components/Listing.astro';
+import { categories } from '../../data/categories';
+import type { Category, Sub } from '../../data/categories';
+export const getStaticPaths = () => categories.flatMap((c) => c.subs.map((s) => ({ params: { parent: c.slug, sub: s.slug }, props: { c, s } })));
+const { c, s } = Astro.props as { c: Category; s: Sub };
+---
+<Listing c={c} sub={s} />

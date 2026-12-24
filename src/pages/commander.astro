@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { config } from '../config';
+import { url } from '../data/images';
+const q = [
+  ['Pourquoi les prix ne sont-ils pas affichés ?', 'Ils sont confirmés par un conseiller, selon la version, la quantité et le lieu de livraison. Vous recevez le prix avant de vous engager.'],
+  ['Comment envoyer ma commande ?', 'Depuis le panier, remplissez vos coordonnées. Le site prépare un message complet que vous envoyez par WhatsApp ou par e-mail.'],
+  ['Faut-il créer un compte ?', 'Non. Votre panier est gardé sur votre appareil.'],
+  ['Où livrez-vous ?', 'Indiquez votre gouvernorat et votre ville dans la commande. Le délai et les frais sont confirmés par un conseiller. Le retrait au showroom est aussi possible.'],
+  ['Puis-je commander pour une entreprise ?', 'Oui. Choisissez « Une entreprise » et ajoutez le matricule fiscal si vous l’avez sous la main : il servira au devis et à la facture.'],
+  ['Montage, garantie, retour ?', 'Informations à venir. En attendant, posez la question à un conseiller avant de valider.'],
+];
+---
+<Base title="Commande et livraison" description="Comment commander chez Office Square, sans compte, par WhatsApp ou e-mail." page="aide" crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Commande et livraison' }]} jsonld={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: q.map(([a, b]) => ({ '@type': 'Question', name: a, acceptedAnswer: { '@type': 'Answer', text: b } })) }]}>
+  <div class="wrap"><div class="lh"><h1>Commande et livraison</h1></div>
+    <div class="prose">{q.map(([a, b]) => <><h2 style="font-size:24px;margin-top:10px">{a}</h2><p>{b}</p></>)}
+      <p style="display:flex;flex-wrap:wrap;gap:12px;margin-top:20px"><a class="btn" href={url('/panier/')}>Voir mon panier</a><a class="btn alt" href={`tel:${config.phone}`}>{config.phoneDisplay}</a></p></div>
+  </div>
+</Base>

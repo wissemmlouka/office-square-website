@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import { url } from '../data/images';
+const v = [['Innovation', 'Des solutions modernes, qui suivent les nouvelles façons de travailler.'], ['Confort', 'Des espaces pensés pour le bien-être de tous les jours.'], ['Ergonomie', 'Un mobilier qui respecte la posture et la santé.'], ['Qualité', 'Des produits fiables et durables.'], ['Performance', 'Des espaces conçus pour l’efficacité et la créativité.']];
+---
+<Base title="À propos" description="Office Square est l’enseigne de mobilier de bureau du Groupe Hammami, en Tunisie." page="apropos" crumbs={[{ name: 'Accueil', href: '/' }, { name: 'À propos' }]}>
+  <div class="wrap">
+    <div class="lh"><h1>Le bureau réinventé par le Groupe Hammami</h1><p class="lead">De la maison au bureau, le design reste une signature commune.</p></div>
+    <Img id="3872" alt="Salle de réunion en bois clair avec chaises Dress rouges, photo d’ambiance" eager high sizes="100vw" />
+    <section class="block"><div class="detail"><h2>Une enseigne pour tous les professionnels</h2><div class="prose"><p>Office Square est l’enseigne de mobilier de bureau du Groupe Hammami, aux côtés de Ceram Square, Home Square et Garden Square. Elle s’adresse aux entreprises, aux architectes, aux aménageurs, aux professions libérales et aux particuliers.</p><p>Sa conviction : un mobilier professionnel de qualité ne doit pas être réservé à une élite. Le catalogue réunit des marques européennes et des gammes intermédiaires, pour s’adapter à plusieurs budgets.</p><p>Sa vision : devenir la référence du mobilier de bureau en Tunisie, en alliant design, ergonomie et accessibilité.</p></div></div></section>
+    <section class="block"><div class="detail"><h2>Cinq valeurs</h2><table class="spec"><tbody>{v.map(([a, b]) => <tr><th scope="row" style="color:var(--ink);font-weight:640">{a}</th><td>{b}</td></tr>)}</tbody></table></div></section>
+    <p style="margin-top:44px;display:flex;flex-wrap:wrap;gap:12px;max-width:none"><a class="btn" href={url('/projet/')}>Présenter un projet</a><a class="btn alt" href={url('/showroom/')}>Voir le showroom</a></p>
+  </div>
+</Base>

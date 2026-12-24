@@ -1,0 +1,35 @@
+---
+import type { Family } from '../data/types';
+import { refImages, priceOf } from '../data/catalogue';
+import { money } from '../lib/logic';
+import { meta, url } from '../data/images';
+import Img from './Img.astro';
+import Icon from './Icon.astro';
+interface Props { f: Family; eager?: boolean; sizes?: string; h?: 'h2' | 'h3' }
+const { f, eager = false, sizes, h: H = 'h3' } = Astro.props;
+const r = f.refs[0];
+const main = refImages(r)[0];
+const second = [...(f.scenes ?? []), ...refImages(r).slice(1)].find((i) => i !== main);
+const cols = new Map<string, string>();
+for (const x of f.refs) for (const c of x.colours ?? []) if (!cols.has(c.name)) cols.set(c.name, c.hex);
+const line2 = f.cat === 'sieges' || f.cat === 'lounge' || f.cat === 'cabine' ? f.line.replace(/\.$/, '') : f.refs.length > 1 ? `${f.refs.length} ${f.refs[0].opts && 'Longueur' in f.refs[0].opts ? 'longueurs' : 'versions'}` : f.refs[0].dims ?? f.type;
+const p = f.refs.map((x) => priceOf(x.ref)).filter((x): x is number => x != null);
+const packshot = meta(main).kind === 'pack';
+---
+<article class="card" data-s={f.slug}>
+  <div class="im">
+    <Img id={main} alt="" sizes={sizes} eager={eager} max={1000} />
+    {second && packshot && <Img id={second} alt="" class="two" sizes={sizes} max={1000} />}
+  </div>
+  <button class="cmp" type="button" data-cmp={f.slug} aria-pressed="false" aria-label={`Comparer ${f.name}`}><Icon name="compare" /></button>
+  <button class="fav" type="button" data-fav={f.slug} aria-pressed="false" aria-label={`Ajouter ${f.name} aux favoris`}><Icon name="heart" /></button>
+  <div class="in">
+    <H><a href={url(`/produit/${f.slug}/`)}>{f.name}</a></H>
+    <p class="ty">{line2}</p>
+    {cols.size > 0 && <p class="sw">{[...cols].slice(0, 5).map(([, hex]) => <span class="dot" style={`background:${hex}`}></span>)}<span>{cols.size > 1 ? `${cols.size} coloris` : [...cols.keys()][0]}</span></p>}
+    <div class="ft">
+      <span data-price={f.slug}>{p.length ? `${f.refs.length > 1 ? 'Dès ' : ''}${money(Math.min(...p))}` : 'Prix sur demande'}</span>
+      <button class="add" type="button" data-add={f.slug} aria-label={`Ajouter ${f.name} au panier`}><Icon name="plus" /></button>
+    </div>
+  </div>
+</article>

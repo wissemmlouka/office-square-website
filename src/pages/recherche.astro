@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Rechercher" description="Trouvez un modèle, un usage ou une dimension." page="recherche" noindex crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Rechercher' }]}>
+  <div class="wrap">
+    <div class="lh"><h1 data-rt>Rechercher</h1><form role="search" class="chips" style="max-width:640px;flex-wrap:nowrap" method="get"><label class="field" style="flex:1"><span class="vh">Que cherchez-vous ?</span><input type="search" id="q" name="q" autocomplete="off" /></label><button class="btn">Rechercher</button></form></div>
+    <div data-root></div>
+  </div>
+</Base>

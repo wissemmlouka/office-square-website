@@ -1,0 +1,14 @@
+---
+interface Props { n: string; label: string; type?: string; opt?: boolean; hint?: string; wide?: boolean; auto?: string; mode?: string; ph?: string; options?: string[]; area?: boolean; warn?: boolean; max?: number }
+const { n, label, type = 'text', opt = false, hint, wide = false, auto, mode, ph, options, area, warn, max = 200 } = Astro.props;
+const desc = [hint && `h-${n}`, `e-${n}`].filter(Boolean).join(' ');
+---
+<div class:list={['field', wide && 'w']}>
+  <label for={`f-${n}`}>{label}{opt && <i> (facultatif)</i>}</label>
+  {options ? <select id={`f-${n}`} name={n} aria-describedby={desc} autocomplete={auto as any}><option value="">Choisir</option>{options.map((o) => <option>{o}</option>)}</select>
+    : area ? <textarea id={`f-${n}`} name={n} aria-describedby={desc} placeholder={ph} maxlength="1000"></textarea>
+    : <input id={`f-${n}`} name={n} type={type as any} aria-describedby={desc} autocomplete={auto as any} inputmode={mode as any} placeholder={ph} maxlength={type === 'date' ? undefined : max} />}
+  {hint && <p class="h" id={`h-${n}`}>{hint}</p>}
+  {warn && <p class="h" id={`w-${n}`} hidden></p>}
+  <p class="e" id={`e-${n}`} hidden></p>
+</div>

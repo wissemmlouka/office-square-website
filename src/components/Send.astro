@@ -1,0 +1,11 @@
+---
+import Icon from './Icon.astro';
+interface Props { label: string }
+---
+<p class="small">Le site prépare votre message. Il part seulement quand vous appuyez sur Envoyer dans WhatsApp ou dans votre messagerie.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px">
+  <button class="btn" type="button" data-send="whatsapp"><Icon name="whatsapp" />{Astro.props.label}</button>
+  <button class="btn alt" type="button" data-send="email">Envoyer par e-mail</button>
+  <button class="btn alt" type="button" data-send="copie">Copier le message</button>
+</div>
+<details style="margin-top:20px" id="apercu"><summary class="link">Voir le message</summary><p class="preview" tabindex="0"></p></details>

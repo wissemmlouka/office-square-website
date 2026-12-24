@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import Card from '../../components/Card.astro';
+import Icon from '../../components/Icon.astro';
+import { config } from '../../config';
+import type { Family } from '../../data/types';
+import { byCat } from '../../data/categories';
+import { families, family, fullName, inCategory, priceOf, refImages, refSpecs } from '../../data/catalogue';
+import { base, meta, url } from '../../data/images';
+export const getStaticPaths = () => families.map((f) => ({ params: { slug: f.slug }, props: { f } }));
+const { f } = Astro.props as { f: Family };
+const c = byCat(f.cat), sub = c?.subs.find((s) => s.slug === f.sub), r = f.refs[0], first = refImages(r)[0], m = meta(first);
+const kin = (f.kin ?? []).map((k) => family(k)!);
+const near = inCategory(f.cat, f.sub).filter((x) => x.slug !== f.slug && !kin.includes(x));
+const at = Math.max(0, inCategory(f.cat, f.sub).findIndex((x) => x.slug === f.slug));
+const like = [...near.slice(at), ...near].filter((x, i, a) => a.indexOf(x) === i).slice(0, 4);
+const scene = (f.scenes ?? [])[0];
+const pack = f.refs.flatMap((x) => refImages(x)).find((i) => meta(i).kind === 'pack');
+const isChair = f.cat === 'sieges';
+const wa = (t: string) => `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(t)}`;
+const offers = f.refs.map((x) => priceOf(x.ref)).filter((x): x is number => x != null);
+const ld = { '@context': 'https://schema.org', '@type': 'Product', name: fullName(f), description: f.text, image: refImages(r).slice(0, 4).map((i) => new URL(`${base}img/${i}-${meta(i).f.at(-1)}.webp`, config.site).href), sku: r.ref, category: c?.name ?? f.type, ...(offers.length ? { offers: { '@type': 'AggregateOffer', priceCurrency: 'TND', lowPrice: Math.min(...offers), highPrice: Math.max(...offers), offerCount: offers.length } } : {}) };
+const crumbs = [{ name: 'Accueil', href: '/' }, ...(c ? [{ name: c.name, href: `/${c.slug}/` }] : []), ...(sub ? [{ name: sub.name, href: `/${c!.slug}/${sub.slug}/` }] : []), { name: f.name }];
+---
+<Base title={fullName(f)} description={`${f.line} ${f.text}`.slice(0, 158)} page="produit" current={c?.slug ?? f.cat} crumbs={crumbs} jsonld={[ld]} image={`${first}-${m.f.at(-1)}`}>
+  <div data-product data-s={f.slug}>
+    <div class="wrap pdp">
+      <div class="gal">
+        <div class={`stage${m.kind === 'scene' ? ' scene' : ''}`}><Img id={first} alt={fullName(f)} sizes="(min-width:1000px) 60vw, 100vw" eager high /></div>
+        <div class="thumbs"></div>
+      </div>
+      <div class="buy">
+        <div style="display:grid;gap:10px"><h1>{f.name}</h1>{isChair || f.cat === 'lounge' ? <p class="mute">{f.type}</p> : null}<p class="sub">{f.line}</p></div>
+        <p class="price" data-pp>Prix sur demande<small>Ajoutez au panier et envoyez votre liste : un conseiller confirme le prix avant tout engagement.</small></p>
+        <div data-op style="display:grid;gap:18px"></div>
+        <p class="hint" data-stock hidden={!r.unavailable}>Disponibilité à confirmer : cette référence est signalée indisponible sur le site actuel.</p>
+        <div class="row"><div data-q></div><button class="btn" type="button" data-buy>Ajouter au panier</button><button class="sq fav" type="button" data-fav={f.slug} aria-pressed="false" aria-label={`Ajouter ${f.name} aux favoris`}><Icon name="heart" /></button></div>
+        <a class="link" data-ask href={wa(`Bonjour, j’ai une question sur : ${fullName(f)} (réf. ${r.ref}).`)} rel="noopener"><Icon name="whatsapp" />&nbsp;Poser une question sur WhatsApp</a>
+        <div class="after">
+          <p><Icon name="pin" /><span>Livraison, ou retrait au showroom Route de La Marsa. Les modalités sont confirmées par un conseiller.</span></p>
+        </div>
+      </div>
+    </div>
+    <section class="block wrap">
+      <div class="detail">
+        <div style="display:grid;gap:18px;align-content:start"><h2>{isChair ? 'Réglages et matières' : 'Dimensions et matières'}</h2><p>{f.text}</p>
+          <p style="display:flex;flex-wrap:wrap;gap:0 24px"><button class="link" type="button" data-cmp={f.slug} aria-pressed="false" style="background:none!important;color:inherit">Comparer</button><button class="link" type="button" data-share>Partager</button>{isChair && f.sub === 'travail' && <a class="link" href={url('/conseils/regler-son-siege/')}>Comment régler ce siège</a>}</p></div>
+        <table class="spec"><caption class="vh">Caractéristiques</caption><tbody>
+          <tr><th scope="row">Référence</th><td data-ref>{r.ref}</td></tr>
+          <tr><th scope="row">Dimensions</th><td data-dims>{r.dims ?? 'À demander'}</td></tr>
+        </tbody><tbody data-specs>{refSpecs(f, r).map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table>
+      </div>
+    </section>
+    {scene && pack && (
+      <section class="view2 wrap" aria-label={`${f.name} dans l’espace`}>
+        <div class="cloison">
+          <div class="b"><Img id={pack} alt={fullName(f)} sizes="60vw" max={1400} /></div>
+          <div class="a"><Img id={scene} alt={`Gamme ${f.name.split(',')[0]}, photo d’ambiance`} sizes="100vw" pos="50% 70%" /></div>
+          <button class="bar" type="button" role="slider" aria-label="Cloison : glisser pour voir l’espace ou le produit" aria-valuemin="8" aria-valuemax="92" aria-valuenow="66"></button>
+        </div>
+      </section>
+    )}
+    {kin.length > 0 && <section class="block wrap"><div class="sh"><h2>Ils vont ensemble</h2></div><div class="rail">{kin.map((x) => <Card f={x} />)}</div></section>}
+    {like.length > 0 && <section class="block wrap"><div class="sh"><h2>Dans le même rayon</h2>{c && <a class="link" href={url(`/${c.slug}/${sub ? sub.slug + '/' : ''}`)}>Tout voir</a>}</div><div class="rail">{like.map((x) => <Card f={x} />)}</div></section>}
+    <div class="sbar"><div><b>{f.name}</b><span data-price={f.slug}>Prix sur demande</span></div><button class="btn" type="button" data-buy>Ajouter au panier</button></div>
+  </div>
+  <dialog id="zoom" aria-label="Photo agrandie"><div class="dh"><h2>{f.name}</h2><button class="x" type="button" data-close aria-label="Fermer la photo"><Icon name="close" /></button></div><div class="zs"></div></dialog>
+</Base>

@@ -1,0 +1,117 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Card from '../components/Card.astro';
+import { config } from '../config';
+import { families, family, inCategory } from '../data/catalogue';
+import { url } from '../data/images';
+const total = families.reduce((s, f) => s + new Set(f.refs.map((r) => r.old)).size, 0);
+const rooms = [
+  { t: 'Sièges', n: `${inCategory('sieges').length} modèles`, h: '/sieges/', i: 'h-ballet', a: 'Sièges Ballet autour d’un poste de travail', pos: '50% 80%' },
+  { t: 'Bureaux', n: 'De 1 à 6 places', h: '/bureaux/', i: '5172', a: 'Poste partagé en bois clair avec séparateurs verts', pos: '50% 74%' },
+  { t: 'Tables de réunion', n: 'De 80 à 480 cm', h: '/tables-de-reunion/', i: '5195', a: 'Grande table de réunion claire', pos: '50% 70%' },
+  { t: 'Rangements', n: 'Du caisson au mur entier', h: '/rangements/', i: '5167', a: 'Bibliothèque en bois clair', pos: '60% 40%' },
+  { t: 'Accueil et lounge', n: 'Fauteuils, canapés, tables basses', h: '/accueil-lounge/', i: '3853', a: 'Fauteuil Collar rouge dans un salon d’accueil', pos: '50% 62%' },
+  { t: 'Formation', n: 'Pliantes ou à roulettes', h: '/sieges/formation/', i: '3426', a: 'Chaises pliantes Ara dans une salle de formation', pos: '50% 70%' },
+];
+const toggles = [['tete', 'Appui-tête'], ['bras', 'Accoudoirs 4D'], ['lomb', 'Lombaires réglables'], ['coulisse', 'Assise coulissante'], ['claire', 'Structure claire']];
+const start = inCategory('sieges', 'travail').filter((f) => f.refs.some((r) => ({ ...f.facets, ...r.facets }).bras === '4D'));
+const chairs = ['rhea', 'seagull', 'arno', 'dolphin'].map((s) => family(s)!);
+const store = { '@context': 'https://schema.org', '@type': 'FurnitureStore', name: config.name, url: config.site, telephone: config.phone, email: config.email, address: { '@type': 'PostalAddress', streetAddress: 'Route de La Marsa, à côté de l’école américaine', addressLocality: 'Tunis', addressCountry: 'TN' }, openingHours: config.hours.map((h) => h.schema), parentOrganization: { '@type': 'Organization', name: 'Groupe Hammami' }, sameAs: config.social.map((s) => s.url) };
+---
+<Base title="Office Square, mobilier de bureau en Tunisie" description="Sièges ergonomiques, bureaux, tables de réunion et rangements. Composez votre poste, ajoutez au panier et recevez votre prix. Showroom Route de La Marsa, Tunis." page="accueil" image="h-ballet-1000" jsonld={[store]}>
+  <section class="hero wrap">
+    <div class="top">
+      <h1>Bien travailler commence par bien s’installer.</h1>
+      <div class="acts">
+        <p>Du siège seul au bureau complet, choisi avec des conseillers en aménagement.</p>
+        <a class="btn" href={url('/sieges/travail/')}>Voir les sièges</a>
+        <a class="btn alt" href={url('/trouver-mon-siege/')}>Trouver mon siège</a>
+      </div>
+    </div>
+    <div class="cloison" role="group" aria-label="Le siège Rhea, dans l’espace et seul">
+      <div class="b">
+        <div class="facts">
+          <h2>Rhea</h2>
+          <ul>
+            <li><span>Accoudoirs</span>4D</li>
+            <li><span>Soutien lombaire</span>Réglable</li>
+            <li><span>Inclinaison</span>4 positions</li>
+          </ul>
+        </div>
+        <div class="pack"><Img id="3221" alt="Siège de travail Rhea, bleu-gris" sizes="(min-width:700px) 36vw, 260px" eager max={1000} /></div>
+      </div>
+      <div class="a"><Img id="3861" alt="Sièges Rhea dans un bureau partagé, devant des stores" sizes="(min-width:1500px) 1440px, 100vw" eager high pos="38% 60%" /></div>
+      <button class="bar" type="button" role="slider" aria-label="Cloison : glisser pour voir l’espace ou le produit" aria-valuemin="8" aria-valuemax="92" aria-valuenow="66"></button>
+      <a class="tag" href={url('/produit/rhea/')}>Voir le siège Rhea</a>
+    </div>
+  </section>
+
+  <section class="block wrap" aria-labelledby="h-plan">
+    <div class="sh"><div><h2 id="h-plan">Chaque pièce du bureau</h2><p>{total} références, rangées par usage. Les dimensions et les réglages sont dès la liste.</p></div></div>
+    <div class="plan">{rooms.map((r, i) => <a class="room" href={url(r.h)}><Img id={r.i} alt={r.a} pos={r.pos} sizes={i < 2 ? '(min-width:700px) 58vw, 100vw' : '(min-width:700px) 40vw, 50vw'} /><b>{r.t}<span>{r.n}</span></b></a>)}</div>
+  </section>
+
+  <section class="block wrap" aria-labelledby="h-reg" data-settings>
+    <div class="sh"><div><h2 id="h-reg">Un siège se choisit par ses réglages</h2><p>Cochez ce dont vous avez besoin, la sélection suit.</p></div><a class="link" href={url('/sieges/travail/?bras=4D')} data-all>Voir les {start.length} sièges</a></div>
+    <div class="tog" role="group" aria-label="Réglages">{toggles.map(([v, t]) => <label class="chip"><input type="checkbox" value={v} checked={v === 'bras'} />{t}</label>)}</div>
+    <div class="rail">{start.slice(0, 4).map((f) => <Card f={f} />)}</div>
+  </section>
+
+  <section class="block wrap" aria-labelledby="h-compo" data-composer>
+    <div class="sh"><div><h2 id="h-compo">Combien de postes à équiper ?</h2><p>Le plateau, les sièges et les caissons se comptent tout seuls.</p></div></div>
+    <div class="compo">
+      <div class="vue">
+        <div data-desk><Img id="4108" alt="Bureau partagé 4 places" sizes="(min-width:1000px) 56vw, 100vw" max={1000} /></div>
+        <div class="seats">{Array.from({ length: 4 }, () => <Img id="3221" alt="" sizes="122px" max={320} />)}</div>
+      </div>
+      <div class="side">
+        <fieldset><legend>Nombre de places</legend><div class="chips">{[2, 4, 6].map((n) => <label class="chip"><input type="radio" name="cn" value={n} checked={n === 4} />{n} places</label>)}</div></fieldset>
+        <fieldset><legend>Siège</legend><div class="chips">{chairs.map((f, i) => <label class="chip"><input type="radio" name="cs" value={f.slug} checked={i === 0} />{f.name}</label>)}</div></fieldset>
+        <label class="fv"><input type="checkbox" name="cb" checked />Un caisson par personne</label>
+        <ul class="bill" aria-live="polite"><li><b>1</b><span>Bureau partagé 4 places, 280 × 120 × H 75 cm</span></li><li><b>4</b><span>Rhea, siège de travail, bleu-gris</span></li><li><b>4</b><span>Caisson assise H0, avec verrouillage</span></li></ul>
+        <button class="btn" type="button" data-go>Ajouter ces 4 postes au panier</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" aria-labelledby="h-cab">
+    <div class="booth">
+      <div class="ph"><Img id="3954" alt="Une personne au téléphone, debout dans la cabine Silen" sizes="(min-width:1000px) 58vw, 100vw" pos="50% 50%" /></div>
+      <div class="tx">
+        <p class="db30" aria-hidden="true">30,6 dB</p>
+        <h2 id="h-cab">Téléphoner sans déranger l’équipe</h2>
+        <p>La cabine Silen Space 1.5 réduit le bruit de 30,6 dB dans les deux sens. Classe A, norme ISO 23351-1:2020.</p>
+        <a class="btn" href={url('/produit/cabine-silen/')}>Voir la cabine</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" aria-labelledby="h-salle" data-room>
+    <div class="sh"><div><h2 id="h-salle">Une table à la taille de votre salle</h2><p>Donnez les mesures de la pièce. Le plan garde 90 cm de passage autour de la table.</p></div><a class="link" href={url('/tables-de-reunion/')}>Voir toutes les tables</a></div>
+    <div class="salle">
+      <div class="ctl">
+        <label class="range"><span>Longueur de la salle</span><output data-ol>6,0 m</output><input type="range" name="sl" min="250" max="800" step="10" value="600" /></label>
+        <label class="range"><span>Largeur de la salle</span><output data-ow>3,6 m</output><input type="range" name="sw" min="250" max="600" step="10" value="360" /></label>
+        <div data-found aria-live="polite"></div>
+      </div>
+      <div class="dessin" data-plan></div>
+    </div>
+  </section>
+
+  <section class="block wrap" aria-labelledby="h-cmd">
+    <div class="sh"><h2 id="h-cmd">Commander, simplement</h2></div>
+    <ol class="steps">
+      <li><h3>Composez votre panier</h3><p>Modèle, version, coloris, quantité. Sans créer de compte.</p></li>
+      <li><h3>Envoyez-le</h3><p>Par WhatsApp ou par e-mail, avec vos coordonnées et le lieu de livraison.</p></li>
+      <li><h3>Validez avec un conseiller</h3><p>Il confirme le prix, la disponibilité et la livraison. Rien n’est engagé avant.</p></li>
+    </ol>
+  </section>
+
+  <section class="block wrap" aria-label="Projets et showroom">
+    <div class="duo">
+      <div class="panel"><div class="ph"><Img id="3883" alt="Salle de réunion équipée de sièges Wisdom" sizes="(min-width:700px) 50vw, 100vw" /></div><div class="tx"><h2>Un plan ? Montrez-le-nous.</h2><p>Nos conseillers viennent de l’architecture intérieure et travaillent avec un bureau d’études interne.</p><a class="btn" href={url('/projet/')}>Présenter mon projet</a></div></div>
+      <div class="panel"><div class="ph"><Img id="h-lounge" alt="Îlot F720 dans un hall ouvert sur un patio" sizes="(min-width:700px) 50vw, 100vw" pos="50% 78%" /></div><div class="tx"><h2>Venez vous asseoir</h2><p>{config.address}. {config.hours.map((h) => `${h.days}, ${h.open}`).join('. ')}.</p><a class="btn alt" style="background:var(--sol)" href={url('/showroom/')}>Préparer ma visite</a></div></div>
+    </div>
+  </section>
+</Base>

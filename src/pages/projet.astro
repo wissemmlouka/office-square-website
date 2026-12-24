@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Field from '../components/Field.astro';
+import Send from '../components/Send.astro';
+---
+<Base title="Présenter un projet d’aménagement" description="Bureaux, cabinet, salle de formation ou espace d’accueil : décrivez votre projet aux conseillers Office Square." page="projet" current="projet" crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Projet' }]}>
+  <div class="wrap">
+    <div class="lh"><h1>On ne vend pas de meubles, on crée des espaces.</h1><p class="lead">Décrivez votre espace, joignez un plan si vous en avez un. Un conseiller issu de l’architecture intérieure vous répond, avec l’appui du bureau d’études.</p></div>
+    <div data-root class="finder" style="grid-template-columns:minmax(0,7fr) minmax(0,5fr)">
+      <form class="form" novalidate>
+        <div class="errs" role="alert" hidden></div>
+        <fieldset><legend>Votre espace</legend>
+          <div class="field w"><div class="chips" role="radiogroup" aria-label="Type d’espace">{['Bureaux d’entreprise', 'Cabinet', 'Formation', 'Hôtel ou accueil', 'Bureau à la maison'].map((x, i) => <label class="chip"><input type="radio" name="espace" value={x} checked={i === 0} />{x}</label>)}</div></div>
+          <Field n="postes" label="Nombre de postes" type="number" mode="numeric" opt />
+          <Field n="surface" label="Surface en m²" type="number" mode="numeric" opt />
+          <div class="field w"><p class="lg" style="margin:0">Besoins</p><div class="chips" role="group" aria-label="Besoins">{['Sièges', 'Postes de travail', 'Bureau de direction', 'Salle de réunion', 'Rangements', 'Accueil', 'Cabine acoustique'].map((x) => <label class="chip"><input type="checkbox" name="besoin" value={x} />{x}</label>)}</div></div>
+          <Field n="message" label="Votre projet en quelques lignes" area opt wide ph="Déménagement en mars, plateau de 200 m², besoin de deux salles de réunion…" />
+        </fieldset>
+        <fieldset><legend>Vous joindre</legend>
+          <Field n="nom" label="Nom et prénom" auto="name" />
+          <Field n="tel" label="Téléphone" type="tel" auto="tel" mode="tel" />
+          <Field n="societe" label="Entreprise" auto="organization" opt />
+          <Field n="email" label="E-mail" type="email" auto="email" opt />
+          <Field n="ville" label="Ville" auto="address-level2" opt />
+        </fieldset>
+        <div><Send label="Envoyer par WhatsApp" /><p class="small mute" style="margin-top:10px">Vous pourrez joindre votre plan ou vos photos directement dans la conversation.</p></div>
+      </form>
+      <div style="display:grid;gap:var(--g)"><Img id="3876" alt="Open space clair équipé de sièges Seagull" sizes="(min-width:1000px) 40vw, 100vw" /><Img id="3750" alt="Salle de formation avec chaises Ara autour d’une table" sizes="(min-width:1000px) 40vw, 100vw" /><p class="small mute">Photos d’ambiance des gammes Seagull et Ara.</p></div>
+    </div>
+  </div>
+</Base>

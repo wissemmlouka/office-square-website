@@ -1,0 +1,24 @@
+import { $, $$, data, wireDialogs } from './core';
+import { badges, compareBar, prices, wireShop } from './shop';
+import { mountCloison } from './cloison';
+import { listing } from './listing';
+import { product } from './product';
+import { composer, room, settings } from './home';
+import { cartPage, checkout, comparePage, finder, grids, guide, project } from './pages';
+
+document.documentElement.classList.add('js');
+wireDialogs(); wireShop(); badges(); prices(); compareBar();
+$$('.cloison').forEach(mountCloison);
+const run = (sel: string, fn: (el: HTMLElement) => void) => { const el = $(sel); if (el) fn(el); };
+run('[data-listing]', listing);
+run('[data-product]', product);
+run('[data-composer]', composer);
+run('[data-settings]', settings);
+run('[data-room]', room);
+run('[data-guide]', guide);
+if (data.page === 'panier') run('[data-root]', cartPage);
+if (data.page === 'commande') run('[data-root]', checkout);
+if (data.page === 'comparer') run('[data-root]', comparePage);
+if (data.page === 'favoris' || data.page === 'recherche') run('[data-root]', grids);
+if (data.page === 'finder') run('[data-root]', finder);
+if (data.page === 'projet') run('[data-root]', project);

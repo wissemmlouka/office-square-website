@@ -1,0 +1,47 @@
+---
+import { categories } from '../data/categories';
+import { config } from '../config';
+import { url } from '../data/images';
+import Icon from './Icon.astro';
+---
+<dialog id="menu" class="side" aria-labelledby="menu-t">
+  <div class="dh"><h2 id="menu-t">Menu</h2><button class="x" type="button" data-close aria-label="Fermer"><Icon name="close" /></button></div>
+  <nav class="db" aria-label="Menu principal">
+    {categories.map((c) => <>
+      <a class="big" href={url(`/${c.slug}/`)}>{c.name}</a>
+      {c.subs.length > 0 && <div class="subs">{c.subs.map((s) => <a href={url(`/${c.slug}/${s.slug}/`)}>{s.name}</a>)}</div>}
+    </>)}
+    <a class="big" href={url('/produit/cabine-silen/')}>Cabine acoustique</a>
+    <div class="rest">
+      <a href={url('/trouver-mon-siege/')}>Trouver mon siège</a>
+      <a href={url('/projet/')}>Présenter un projet</a>
+      <a href={url('/conseils/')}>Conseils</a>
+      <a href={url('/showroom/')}>Showroom</a>
+      <a href={url('/favoris/')}>Favoris</a>
+      <a href={`tel:${config.phone}`}>{config.phoneDisplay}</a>
+    </div>
+  </nav>
+</dialog>
+<dialog id="find" aria-label="Recherche">
+  <div class="wrap">
+    <form role="search" action={url('/recherche/')} method="get">
+      <Icon name="search" />
+      <input type="search" name="q" placeholder="Siège, table 360 cm, Arno…" aria-label="Que cherchez-vous ?" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+      <button class="x" type="button" data-close aria-label="Fermer la recherche"><Icon name="close" /></button>
+    </form>
+    <div class="res" data-results></div>
+    <p class="vh" role="status" data-rstatus></p>
+  </div>
+</dialog>
+<dialog id="cart" class="side" aria-labelledby="cart-t">
+  <div class="dh"><h2 id="cart-t">Panier</h2><button class="x" type="button" data-close aria-label="Fermer le panier"><Icon name="close" /></button></div>
+  <div class="db" data-cart></div>
+  <div class="df" data-cartf></div>
+</dialog>
+<dialog id="quick" class="side" aria-label="Choisir les options">
+  <div class="dh"><h2 data-qt></h2><button class="x" type="button" data-close aria-label="Fermer"><Icon name="close" /></button></div>
+  <div class="db" data-quick></div>
+  <div class="df" data-quickf></div>
+</dialog>
+<p class="vh" role="status" aria-live="polite" id="say"></p>
+<noscript><p class="wrap" style="padding:24px 0">Le panier et les filtres ont besoin de JavaScript. Vous pouvez aussi commander par téléphone au {config.phoneDisplay}.</p></noscript>

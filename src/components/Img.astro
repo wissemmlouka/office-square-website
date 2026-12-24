@@ -1,0 +1,11 @@
+---
+import { base, meta, srcset } from '../data/images';
+interface Props { id: string; alt: string; sizes?: string; eager?: boolean; high?: boolean; max?: number; class?: string; pos?: string }
+const { id, alt, sizes = '(min-width: 1100px) 25vw, 50vw', eager = false, high = false, max, class: cls, pos } = Astro.props;
+const m = meta(id);
+---
+<picture class={cls}>
+  <source type="image/avif" srcset={srcset(id, 'avif', max)} sizes={sizes} />
+  <img src={`${base}img/${id}-${m.f[0]}.webp`} srcset={srcset(id, 'webp', max)} sizes={sizes} alt={alt} width={m.w} height={m.h}
+    loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={high ? 'high' : undefined} style={`background:${m.bg}${pos ? `;object-position:${pos}` : ''}`} />
+</picture>

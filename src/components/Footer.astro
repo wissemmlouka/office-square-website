@@ -1,0 +1,34 @@
+---
+import { config } from '../config';
+import { categories } from '../data/categories';
+import { url } from '../data/images';
+import Logo from './Logo.astro';
+---
+<footer class="foot"><div class="wrap">
+  <div>
+    <Logo stacked />
+    <p style="margin-top:22px;max-width:24ch">Bien travailler commence par bien s’installer.</p>
+  </div>
+  <div><h2>Catalogue</h2><ul>{categories.map((c) => <li><a href={url(`/${c.slug}/`)}>{c.name}</a></li>)}<li><a href={url('/produit/cabine-silen/')}>Cabine acoustique</a></li></ul></div>
+  <div><h2>Vous aider</h2><ul>
+    <li><a href={url('/trouver-mon-siege/')}>Trouver mon siège</a></li>
+    <li><a href={url('/projet/')}>Présenter un projet</a></li>
+    <li><a href={url('/conseils/')}>Conseils</a></li>
+    <li><a href={url('/commander/')}>Commande et livraison</a></li>
+    <li><a href={url('/comparer/')}>Comparer</a></li>
+    <li><a href={url('/favoris/')}>Favoris</a></li>
+  </ul></div>
+  <div><h2>Showroom</h2>
+    <p>{config.address}</p>
+    {config.hours.map((h) => <p>{h.days} : {h.open}</p>)}
+    <ul>
+      <li><a href={`tel:${config.phone}`}>{config.phoneDisplay}</a></li>
+      <li><a href={`mailto:${config.email}`}>{config.email}</a></li>
+    </ul>
+  </div>
+  <div class="end">
+    <span>Office Square, Groupe Hammami</span>
+    <a href={url('/a-propos/')}>À propos</a><a href={url('/mentions-legales/')}>Mentions légales</a><a href={url('/confidentialite/')}>Confidentialité</a>
+    {config.social.map((s) => <a href={s.url} rel="noopener">{s.name}</a>)}
+  </div>
+</div></footer>
