@@ -6,6 +6,7 @@ import { categories } from '../data/categories';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Panels from '../components/Panels.astro';
+import Onglets from '../components/Onglets.astro';
 interface Props { title: string; description: string; page: string; current?: string; image?: string; jsonld?: object[]; noindex?: boolean; crumbs?: { name: string; href?: string }[] }
 const { title, description, page, current, image, jsonld = [], noindex = false, crumbs } = Astro.props;
 const canonical = new URL(Astro.url.pathname, config.site).href;
@@ -27,15 +28,15 @@ if (crumbs) ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_TN" />
     {image && <meta property="og:image" content={new URL(`${base}img/${image}.webp`, config.site).href} />}
-    <meta name="theme-color" content="#e6ebec" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
-    <link rel="preload" href={url('/fonts/archivo.woff2')} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={url('/fonts/instrument-sans.woff2')} as="font" type="font/woff2" crossorigin />
     <script is:inline defer src={url('/data.js')}></script>
     <script is:inline defer src={url('/app.js')}></script>
     {ld.map((o) => <script is:inline type="application/ld+json" set:html={JSON.stringify(o).replace(/</g, '\\u003c')} />)}
     <script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: `${base}*` }, { not: { href_matches: '*.csv' } }] }, eagerness: 'moderate' }] })} />
   </head>
-  <body data-page={page} data-base={base} data-maquette={config.maquette ? '1' : undefined} data-wa={config.whatsapp} data-mail={config.email}>
+  <body data-page={page} data-base={base} data-maquette={config.maquette ? '1' : undefined} data-wa={config.whatsapp} data-mail={config.email} data-api={config.apiUrl || undefined}>
     <a class="skip" href="#contenu">Aller au contenu</a>
     {config.maquette && (
       <aside class="proto" aria-label="À propos de cette maquette"><div class="wrap">
@@ -49,6 +50,7 @@ if (crumbs) ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList
       <slot />
     </main>
     <Footer />
+    <Onglets page={page} />
     <Panels />
   </body>
 </html>

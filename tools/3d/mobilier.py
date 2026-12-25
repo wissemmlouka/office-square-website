@@ -2,7 +2,7 @@
 from lib import *
 
 def M():
-    return dict(blanc=mat('blanc', '#e9eaea', .48), gris=mat('gris', '#6c6f71', .52), fonce=mat('fonce', '#4a4d4f', .5), alu=mat('alu', '#c3c6c8', .34, .55), noir=mat('noir', '#37393b', .5), chene=mat('bois', '#cfb998', .55), clair=mat('bois-clair', '#cbbda8', .55), noyer=mat('bois-noyer', '#745e4f', .5),
+    return dict(blanc=mat('blanc', '#e9eaea', .48), gris=mat('gris', '#6c6f71', .52), fonce=mat('fonce', '#4a4d4f', .5), alu=mat('alu', '#c3c6c8', .34, .55), noir=mat('noir', '#37393b', .5), chene=mat('bois', '#cfb998', .55), clair=mat('bois-clair', '#cbbda8', .55), noyer=mat('bois-noyer', '#5b4a40', .5),
                 feutre=mat('tissu', '#a4a6a7', .95), taupe=mat('tissu-taupe', '#b3a89c', .95), interieur=mat('interieur', '#45484a', .7), chrome=mat('chrome', '#d6d8da', .2, 1.0))
 
 def plateau(n, L, W, m, z=750, ep=25, r=6, bombe=0, chant=None, biseau=0, parent=None):
@@ -233,18 +233,23 @@ def bureau_retour(kind):
     W = 800 if L > 1700 else 700; ret = 450 if kind != 't05' else 400; X = L / 2; Y = D / 2; bois = ty == 'bois'
     # Meuble de retour, du côté x > 0 (à gauche quand on regarde depuis +y)
     x0, x1 = X - ret, X; H = 610 if kind != 't05' else 640; c = m['blanc'] if bois else m['gris']; base = 70
+    e = 22; bas = 40 if kind == 't05' else base; dess = m['chene'] if bois else c
     if kind == 't05':
-        box('corps', (x0, -Y, 40), (x1, Y - 260, H), m['gris'], r=2); box('dessus', (x0, -Y, H - 22), (x1, Y, H), m['gris'], r=2); box('bas', (x0, -Y, 40), (x1, Y, 60), m['gris'], r=2); box('face', (x0, Y - 20, 40), (x1, Y, H - 22), m['gris'], r=2); box('fond', (x1 - 60, Y - 262, 60), (x1 - 40, Y - 18, H - 22), m['interieur'], r=0)
         for px in (x0 + 40, x1 - 40):
             for py in (-Y + 50, Y - 50): lathe('pied', [(0, 0), (20, 0), (22, 3), (22, 42)], m['gris'], n=20, at=(px, py, 0))
-    else:
-        box('socle', (x0 + 50, -Y + 60, 0), (x1 - 50, Y - 60, base), m['gris'] if not bois else m['alu'], r=2)
-        if bois:
-            box('dessus', (x0, -Y, H - 20), (x1, Y, H), m['chene'], r=2); box('bas', (x0, -Y, base), (x1, Y, base + 18), m['chene'], r=2); box('corps', (x0 + 3, -Y + 3, base + 18), (x1 - 3, Y - 420, H - 20), c, r=1); box('face', (x0 + 3, Y - 22, base + 18), (x1 - 3, Y - 3, H - 20), c, r=1); box('fond', (x1 - 22, Y - 422, base + 18), (x1 - 3, Y - 20, H - 20), c, r=1); box('niche', (x1 - 26, Y - 420, base + 18), (x1 - 22, Y - 22, H - 20), m['gris'], r=0); box('tablette', (x0 + 8, Y - 420, (H + base) / 2 - 9), (x1 - 22, Y - 22, (H + base) / 2 + 9), m['gris'], r=1)
-        else: box('corps', (x0, -Y, base), (x1, Y, H), c, r=3); box('dessus', (x0 - .5, -Y - .5, H - 20), (x1 + .5, Y + .5, H + .5), c, r=2)
-        for i in range(6): box('aeration', ((x0 + x1) / 2 + (i - 2.5) * 26 - 4, Y - 2.2 if bois else Y - .4, H - 260), ((x0 + x1) / 2 + (i - 2.5) * 26 + 4, Y - 1.6 if bois else Y + .6, H - 120), m['noir'], r=0)
+    else: box('socle', (x0 + 50, -Y + 60, 0), (x1 - 50, Y - 60, base), m['alu'] if bois else m['gris'], r=2)
+    box('dessus', (x0, -Y, H - e), (x1, Y, H), dess, r=2); box('bas', (x0, -Y, bas), (x1, Y, bas + e), dess, r=2)
+    n0, n1 = (x0 + e, x1 - e) if bois else (x0 + e, x0 + 200)
+    if kind in ('ms', 't05'):   # niche ouverte côté visiteur
+        box('corps', (x0 + 2, -Y + 2, bas + e), (x1 - 2, Y - 380, H - e), c, r=1); box('fond', (x0 + e, Y - 384, bas + e), (x1 - e, Y - 378, H - e), m['interieur'], r=0)
+        for u, w in ((x0 + 2, x0 + e), (x1 - e, x1 - 2)): box('joue', (u, Y - 380, bas + e), (w, Y - 2, H - e), c, r=1)
+        if bois: box('tablette', (x0 + e, Y - 378, (H + bas) / 2 - 9), (x1 - e, Y - 12, (H + bas) / 2 + 9), m['gris'], r=1)
+        else: box('face', (n1, Y - 24, bas + e), (x1 - e, Y - 2, H - e), c, r=1); box('cloison', (n1, Y - 380, bas + e), (n1 + 18, Y - 24, H - e), c, r=1)
+    else: box('corps', (x0 + 1, -Y + 1, bas + e), (x1 - 1, Y - 1, H - e), c, r=2)
+    if kind != 't05':
+        for i in range(6): box('aeration', (x1 - 2.5, Y - 330 - i * 26 - 4, H - 260), (x1 + .6, Y - 330 - i * 26 + 4, H - 120), m['noir'], r=0)
     # Plateau, posé sur le meuble de retour côté droit
-    yb = Y - W - (60 if kind != 't05' else 40); yc = yb + W / 2; tx0, tx1 = -X, X - ret * .45; T = group('plateau-g', None, ((tx0 + tx1) / 2, yc, 0)); TL = tx1 - tx0
+    yb = Y - W - (380 if kind != 't05' else 20); yc = yb + W / 2; tx0, tx1 = -X, X - ret * .45 if kind != 't05' else x0 + 70; T = group('plateau-g', None, ((tx0 + tx1) / 2, yc, 0)); TL = tx1 - tx0
     if ty == 'droit':
         box('plateau', (tx0, yb, 744), (tx1, yb + W, 750), m['blanc'], r=1.2); box('chant', (tx0, yb, 722), (tx1, yb + W, 744), m['gris'], r=1.2)
         for s in (-1, 1): prism('longeron', [(yc + s * (W / 2 - 4), 721), (yc + s * (W / 2 - 4), 706), (yc + s * (W / 2 - 30), 676), (yc + s * (W / 2 - 52), 676), (yc + s * (W / 2 - 52), 721)][::s], tx0 + 4, tx1 - 4, m['alu'], r=1, plane='yz')
@@ -263,7 +268,8 @@ def bureau_retour(kind):
     # Voile de fond, côté visiteur
     vx0, vx1 = tx0 + 330, X - ret - 60; vz0, vz1 = 345, 650; vy = yc + W / 2 - 190; mv = m['feutre'] if bois else m['blanc']
     q = 60 if kind == 't05' else 34
-    prism('voile', rrect(vx1 - vx0, vz1 - vz0, 6 if ty == 'droit' else q, 8, (vx0 + vx1) / 2, (vz0 + vz1) / 2), vy - 9, vy + 9, mv, r=3, plane='xz')
+    pan = [(vx0 + 70, vz0), (vx1 - 70, vz0), (vx1, vz0 + 90), (vx1, vz1), (vx0, vz1), (vx0, vz0 + 90)] if ty == 'biais' else rrect(vx1 - vx0, vz1 - vz0, 6 if ty == 'droit' else q, 8, (vx0 + vx1) / 2, (vz0 + vz1) / 2)
+    prism('voile', pan, vy - 9, vy + 9, mv, r=3, plane='xz')
     for f in (.2, .8): box('fixation', (vx0 + (vx1 - vx0) * f - 14, vy + 9, 640), (vx0 + (vx1 - vx0) * f + 14, vy + 13, 726), m['alu'], r=2); box('fixation-2', (vx0 + (vx1 - vx0) * f - 14, vy - 3, 646), (vx0 + (vx1 - vx0) * f + 14, vy + 13, 726), m['alu'], r=2)
 
 def bureau_t03():

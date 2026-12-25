@@ -1,0 +1,13 @@
+---
+import { url } from '../data/images';
+import Icon from './Icon.astro';
+interface Props { page: string }
+const { page } = Astro.props;
+---
+<nav class="onglets" aria-label="Raccourcis">
+  <a href={url('/')} aria-current={page === 'accueil' ? 'page' : undefined}><Icon name="home" /><span>Accueil</span></a>
+  <button type="button" data-open="menu"><Icon name="grid" /><span>Rayons</span></button>
+  <a href={url('/recherche/')} data-open="find" aria-current={page === 'recherche' ? 'page' : undefined}><Icon name="search" /><span>Chercher</span></a>
+  <a href={url('/favoris/')} aria-current={page === 'favoris' ? 'page' : undefined}><Icon name="heart" /><span>Favoris</span><i class="n" data-nfav hidden></i></a>
+  <a href={url('/panier/')} data-open="cart" aria-current={page === 'panier' ? 'page' : undefined}><Icon name="bag" /><span>Panier</span><i class="n" data-ncart hidden></i></a>
+</nav>

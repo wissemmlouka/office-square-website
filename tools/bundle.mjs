@@ -1,4 +1,4 @@
-// Produit public/data.js (catalogue) et public/app.js (scripts), en fichiers classiques : ils marchent aussi en ouvrant le site sans serveur.
+// Produit public/data.js (catalogue) public/app.js (scripts) et public/3d.js (vue 3D, chargée à la demande), en fichiers classiques : ils marchent aussi en ouvrant le site sans serveur.
 import { build } from 'esbuild';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -15,4 +15,5 @@ for (const id of usedImages()) {
 }
 fs.writeFileSync('public/data.js', `window.OS=${JSON.stringify({ f: clientFamilies, i: imgs })};`);
 await build({ entryPoints: ['src/client/main.ts'], bundle: true, format: 'iife', minify: true, target: ['es2021', 'safari15'], outfile: 'public/app.js', legalComments: 'none' });
-for (const f of ['data.js', 'app.js']) console.log(f, Math.round(fs.statSync('public/' + f).size / 1024), 'Ko');
+await build({ entryPoints: ['src/client/3d/index.ts'], bundle: true, format: 'iife', minify: true, target: ['es2021', 'safari15'], outfile: 'public/3d.js', legalComments: 'none' });
+for (const f of ['data.js', 'app.js', '3d.js']) console.log(f, Math.round(fs.statSync('public/' + f).size / 1024), 'Ko');

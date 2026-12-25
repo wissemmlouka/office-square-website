@@ -5,9 +5,9 @@ import { url } from '../data/images';
 import Logo from './Logo.astro';
 ---
 <footer class="foot"><div class="wrap">
+  <p class="grand">Bien travailler commence par bien s’installer.</p>
   <div>
     <Logo stacked />
-    <p style="margin-top:22px;max-width:24ch">Bien travailler commence par bien s’installer.</p>
   </div>
   <div><h2>Catalogue</h2><ul>{categories.map((c) => <li><a href={url(`/${c.slug}/`)}>{c.name}</a></li>)}<li><a href={url('/produit/cabine-silen/')}>Cabine acoustique</a></li></ul></div>
   <div><h2>Vous aider</h2><ul>

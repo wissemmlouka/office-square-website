@@ -1,6 +1,6 @@
 /** Règles de la boutique, sans DOM : utilisées par les pages, le navigateur et les tests. */
-export interface CColour { n: string; g: string; h: string; i: string[] }
-export interface CRef { r: string; o: Record<string, string>; c: CColour[]; i: string[]; d?: string; p: number | null; f: Record<string, unknown>; s: [string, string][]; u?: 1 }
+export interface CColour { n: string; g: string; h: string; i: string[]; /** Teintes 3D */ t?: Record<string, string> }
+export interface CRef { r: string; o: Record<string, string>; c: CColour[]; i: string[]; d?: string; p: number | null; f: Record<string, unknown>; s: [string, string][]; u?: 1; /** Modèle 3D */ m?: string }
 export interface CFamily { s: string; n: string; t: string; c: string; b: string[]; l: string; r: CRef[]; k: string[]; v: string[] }
 export interface Line { s: string; r: string; c: string; q: number; note?: string }
 

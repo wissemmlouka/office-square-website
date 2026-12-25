@@ -35,6 +35,7 @@ if __name__ == '__main__':
     import warnings; warnings.simplefilter('ignore')
     nom, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
     ref, args = json.load(open(os.path.join(os.path.dirname(__file__), 'recettes.json')))[nom]; mod, fn = ref.split('.'); getattr(importlib.import_module(mod), fn)(*args)
+    bpy.context.view_layer.update()
     for o in bpy.context.scene.objects:
         if not o.parent: o.matrix_world = Matrix.Rotation(math.pi, 4, 'Z') @ o.matrix_world   # l'avant regarde la caméra dans le visualiseur
     bpy.context.view_layer.update(); finish(); sol = ao(bas=.34 if mod == 'sieges' else .52); o, half = ombre(sol, None); bpy.data.objects.remove(sol)

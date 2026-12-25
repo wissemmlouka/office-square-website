@@ -32,7 +32,7 @@ function textures(n: number, height: (x: number, y: number) => number, shade: (x
   }
   return [col, nor].map((d, k) => {
     const t = new DataTexture(d, n, n, RGBAFormat); t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.colorSpace = k ? NoColorSpace : SRGBColorSpace; t.needsUpdate = true; return t;
-  }) as [Texture, Texture];
+  }) as unknown as [Texture, Texture];
 }
 // Tissage : mailles décalées en diagonale, fils clairs et foncés.
 const weave = (N: number) => (x: number, y: number) => {
@@ -133,9 +133,12 @@ export class Vue {
 
   // ————— Cadrage —————
   private box = { r: .6, h: 1, c: new Vector3() };
+  /** Encombrement du modèle affiché, en mètres. */
+  boite = { x0: 0, x1: 0, z0: 0, z1: 0, h: 0 };
   private frame(places: Place[]) {
     let x0 = 9, x1 = -9, z0 = 9, z1 = -9, h = 0;
     for (const p of places) { const f = this.o.infos[p.id], q = Math.abs((p.r ?? 0) % 180) === 90, w = (q ? f.t[2] : f.t[0]) / 2, d = (q ? f.t[0] : f.t[2]) / 2, cx = (p.x ?? 0) + (q ? 0 : f.c[0]), cz = (p.z ?? 0) + (q ? 0 : f.c[2]); x0 = Math.min(x0, cx - w); x1 = Math.max(x1, cx + w); z0 = Math.min(z0, cz - d); z1 = Math.max(z1, cz + d); h = Math.max(h, f.t[1]); }
+    this.boite = { x0, x1, z0, z1, h };
     this.box = { r: Math.hypot(x1 - x0, z1 - z0) / 2, h, c: new Vector3((x0 + x1) / 2, h * .5, (z0 + z1) / 2) }; this.target.copy(this.box.c);
   }
   private size() {

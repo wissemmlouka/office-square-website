@@ -1,7 +1,7 @@
 """Sièges modélisés d'après les photos du fournisseur (face, profil, dos, trois quarts)."""
 from lib import *
 
-def matieres(coque='#e9eae9', tissu='#8b9b9a'):
+def matieres(coque='#e9eae9', tissu='#879a9b'):
     return dict(tissu=mat('tissu', tissu, .95), coque=mat('coque', coque, .42), noir=mat('noir', '#36393b', .5), manchette=mat('manchette', '#626566', .62), chrome=mat('chrome', '#d6d8da', .18, 1.0), roue=mat('roue', '#3a3d3f', .55))
 
 def roulette(parent, M, r=342, a=0, R=33):

@@ -47,6 +47,7 @@ export function listing(root: HTMLElement) {
       const relax = Object.keys(sel).map((k) => ({ k, c: list.filter((f) => matchFamily(f, { ...sel, [k]: [] }, RANGES)).length })).sort((a, b) => b.c - a.c)[0];
       none.innerHTML = `<h2>Aucun produit ne réunit ces choix</h2><p>Le filtre « ${esc(names.get(relax.k) ?? relax.k)} » est le plus limitant.</p><button class="btn" type="button" data-relax="${relax.k}">Le retirer${relax.c ? ` (${relax.c} produit${relax.c > 1 ? 's' : ''})` : ''}</button>`;
     }
+    $$('.fd', form).forEach((d) => { const c = sel[d.dataset.facet!]?.length ?? 0, b = $('[data-n]', d)!; b.hidden = !c; b.textContent = String(c); });
     const nsel = Object.values(sel).flat().length;
     $$('[data-nf]', root).forEach((x) => (x.textContent = nsel ? ` (${nsel})` : ''));
     $('[data-apply]', sheet)!.textContent = hits.length ? `Voir ${hits.length} produit${hits.length > 1 ? 's' : ''}` : 'Aucun produit';
@@ -54,6 +55,9 @@ export function listing(root: HTMLElement) {
     drawForms(); badges();
     if (announce) say(`${hits.length} produit${hits.length > 1 ? 's' : ''}`);
   };
+  const shut = () => $$<HTMLDetailsElement>('.fd[open]', form).forEach((d) => { d.open = false; });
+  document.addEventListener('click', (e) => { if (!(e.target as Element).closest('.fd')) shut(); });
+  form.addEventListener('keydown', (e) => { const d = $<HTMLDetailsElement>('.fd[open]', form); if (e.key === 'Escape' && d) { shut(); $('summary', d)!.focus(); } });
   const toggle = (k: string, v: string, yes: boolean) => { const s = new Set(sel[k]); if (yes) s.add(v); else s.delete(v); if (s.size) sel[k] = [...s]; else delete sel[k]; n = STEP; writeUrl(true); draw(true); };
   const clear = () => { sel = {}; n = STEP; writeUrl(true); draw(true); };
   root.addEventListener('change', (e) => { const i = e.target as HTMLInputElement; if (i.matches('.fv input')) toggle(i.name.replace(/^m-/, ''), i.value, i.checked); });

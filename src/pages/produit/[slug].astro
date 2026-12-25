@@ -2,12 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import Img from '../../components/Img.astro';
 import Card from '../../components/Card.astro';
+import Cloison from '../../components/Cloison.astro';
 import Icon from '../../components/Icon.astro';
 import { config } from '../../config';
 import type { Family } from '../../data/types';
 import { byCat } from '../../data/categories';
 import { families, family, fullName, inCategory, priceOf, refImages, refSpecs } from '../../data/catalogue';
 import { base, meta, url } from '../../data/images';
+import { TROIS } from '../../data/trois-d';
 export const getStaticPaths = () => families.map((f) => ({ params: { slug: f.slug }, props: { f } }));
 const { f } = Astro.props as { f: Family };
 const c = byCat(f.cat), sub = c?.subs.find((s) => s.slug === f.sub), r = f.refs[0], first = refImages(r)[0], m = meta(first);
@@ -18,6 +20,7 @@ const others = [...near.slice(at), ...near].filter((x, i, a) => a.indexOf(x) ===
 const like = (kin.length < 3 ? [...kin, ...others] : others).slice(0, 4);
 const scene = (f.scenes ?? [])[0];
 const pack = f.refs.flatMap((x) => refImages(x)).find((i) => meta(i).kind === 'pack');
+const m3 = f.refs.map((x) => TROIS[x.ref]?.m).find(Boolean);
 const isChair = f.cat === 'sieges';
 const wa = (t: string) => `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(t)}`;
 const offers = f.refs.map((x) => priceOf(x.ref)).filter((x): x is number => x != null);
@@ -28,8 +31,13 @@ const crumbs = [{ name: 'Accueil', href: '/' }, ...(c ? [{ name: c.name, href: `
   <div data-product data-s={f.slug}>
     <div class="wrap pdp">
       <div class="gal">
-        <div class={`stage${m.kind === 'scene' ? ' scene' : ''}`}><Img id={first} alt={fullName(f)} sizes="(min-width:1000px) 60vw, 100vw" eager high /></div>
+        <div class="cadre">
+          <div class={`stage${m.kind === 'scene' ? ' scene' : ''}`} style={m.kind === 'pack' ? `background:${m.bg}` : undefined}><Img id={first} alt={fullName(f)} sizes="(min-width:1000px) 60vw, 100vw" eager high /></div>
+          {m3 && <div class="vue3" data-vue3 hidden><div class="v3d" data-v3d><img class="poster" alt="" width="900" height="900" /><svg class="cotes" aria-hidden="true" hidden></svg></div><p class="astuce verre" data-astuce><Icon name="turn" />Faites glisser pour tourner</p><div class="outils"><button class="rond verre" type="button" data-cotes aria-pressed="false" aria-label="Afficher les dimensions" hidden><Icon name="ruler" /></button><button class="rond verre" type="button" data-zoom="0.82" aria-label="Rapprocher"><Icon name="plus" /></button><button class="rond verre" type="button" data-zoom="1.22" aria-label="Éloigner"><Icon name="minus" /></button></div></div>}
+          {m3 && <div class="seg verre bascule" role="group" aria-label="Affichage"><button type="button" data-vue="photos" aria-pressed="true"><Icon name="photo" />Photos</button><button type="button" data-vue="3d" aria-pressed="false"><Icon name="cube" />Vue 3D</button></div>}
+        </div>
         <div class="thumbs"></div>
+        {m3 && <div class="regl" data-regl hidden></div>}
       </div>
       <div class="buy">
         <div style="display:grid;gap:10px"><h1>{f.name}</h1>{isChair || f.cat === 'lounge' ? <p class="mute">{f.type}</p> : null}<p class="sub">{f.line}</p></div>
@@ -46,7 +54,7 @@ const crumbs = [{ name: 'Accueil', href: '/' }, ...(c ? [{ name: c.name, href: `
     <section class="block wrap">
       <div class="detail">
         <div style="display:grid;gap:18px;align-content:start"><h2>{isChair ? 'Réglages et matières' : 'Dimensions et matières'}</h2><p>{f.text}</p>
-          <p style="display:flex;flex-wrap:wrap;gap:0 24px"><button class="link" type="button" data-cmp={f.slug} aria-pressed="false" style="background:none!important;color:inherit">Comparer</button><button class="link" type="button" data-share>Partager</button>{isChair && f.sub === 'travail' && <a class="link" href={url('/conseils/regler-son-siege/')}>Comment régler ce siège</a>}</p></div>
+          <p style="display:flex;flex-wrap:wrap;gap:0 24px"><button class="link" type="button" data-cmp={f.slug} aria-pressed="false" >Comparer</button><button class="link" type="button" data-share>Partager</button>{isChair && f.sub === 'travail' && <a class="link" href={url('/conseils/regler-son-siege/')}>Comment régler ce siège</a>}</p></div>
         <table class="spec"><caption class="vh">Caractéristiques</caption><tbody>
           <tr><th scope="row">Référence</th><td data-ref>{r.ref}</td></tr>
           <tr><th scope="row">Dimensions</th><td data-dims>{r.dims ?? 'À demander'}</td></tr>
@@ -55,11 +63,7 @@ const crumbs = [{ name: 'Accueil', href: '/' }, ...(c ? [{ name: c.name, href: `
     </section>
     {scene && pack && (
       <section class="view2 wrap" aria-label={`${f.name} dans l’espace`}>
-        <div class="cloison">
-          <div class="b"><Img id={pack} alt={fullName(f)} sizes="60vw" max={1400} /></div>
-          <div class="a"><Img id={scene} alt={`Gamme ${f.name.split(',')[0]}, photo d’ambiance`} sizes="100vw" pos="50% 70%" /></div>
-          <button class="bar" type="button" role="slider" aria-label="Cloison : glisser pour voir l’espace ou le produit" aria-valuemin="8" aria-valuemax="92" aria-valuenow="66"></button>
-        </div>
+        <Cloison slug={f.slug} name={f.name} scene={scene} pack={pack} packAlt={fullName(f)} seul={isChair ? 'Le siège seul' : 'Le modèle seul'} sceneAlt={`Gamme ${f.name.split(',')[0]}, photo d’ambiance`} />
       </section>
     )}
     {kin.length > 2 && <section class="block wrap"><div class="sh"><h2>Ils vont ensemble</h2></div><div class="rail">{kin.map((x) => <Card f={x} />)}</div></section>}

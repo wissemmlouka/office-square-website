@@ -3,15 +3,13 @@ import { categories } from '../data/categories';
 import { config } from '../config';
 import { url } from '../data/images';
 import Icon from './Icon.astro';
+import Img from './Img.astro';
 ---
 <dialog id="menu" class="side" aria-labelledby="menu-t">
   <div class="dh"><h2 id="menu-t">Menu</h2><button class="x" type="button" data-close aria-label="Fermer"><Icon name="close" /></button></div>
   <nav class="db" aria-label="Menu principal">
-    {categories.map((c) => <>
-      <a class="big" href={url(`/${c.slug}/`)}>{c.name}</a>
-      {c.subs.length > 0 && <div class="subs">{c.subs.map((s) => <a href={url(`/${c.slug}/${s.slug}/`)}>{s.name}</a>)}</div>}
-    </>)}
-    <a class="big" href={url('/produit/cabine-silen/')}>Cabine acoustique</a>
+    <ul class="mt">{categories.map((c) => <li><a href={url(`/${c.slug}/`)}><Img id={c.image} alt="" sizes="220px" max={640} /><span>{c.name}</span></a></li>)}<li><a href={url('/produit/cabine-silen/')}><Img id="3954" alt="" sizes="220px" max={640} /><span>Cabine acoustique</span></a></li></ul>
+    <div class="subs">{categories.flatMap((c) => c.subs.map((s) => <a class="chip" href={url(`/${c.slug}/${s.slug}/`)}>{s.name}</a>))}</div>
     <div class="rest">
       <a href={url('/trouver-mon-siege/')}>Trouver mon siège</a>
       <a href={url('/projet/')}>Présenter un projet</a>

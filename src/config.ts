@@ -5,6 +5,8 @@ export const config = {
   name: 'Office Square',
   /** Tant que « true » : bandeau de maquette, pages non indexées, mention dans les messages envoyés. */
   maquette: (env.PUBLIC_MAQUETTE ?? 'true') !== 'false',
+  /** Adresse du back-office qui reçoit les demandes (docs/api). Vide : rien n'est envoyé, et le site le dit. */
+  apiUrl: String(env.PUBLIC_API_URL ?? '').replace(/\/+$/, ''),
   site: env.PUBLIC_SITE_URL ?? 'https://www.office-square.tn',
   officialSite: 'https://www.office-square.tn/',
   // Coordonnées relevées sur office-square.tn le 25/12/2026, à valider avant mise en ligne.

@@ -24,15 +24,17 @@ const crumbs = [{ name: 'Accueil', href: '/' }, ...(sub ? [{ name: c.name, href:
       {c.cat === 'sieges' && (!sub || sub.slug === 'travail') && <a class="link" href={url('/trouver-mon-siege/')}>Pas sûr ? Répondez à quelques questions</a>}
     </div>
     <div class="shop">
+      <div class="fbar">
       <div class="filters" role="group" aria-label="Filtres">
-        {defs.map((d) => <fieldset data-facet={d.key} data-label={d.label}><legend>{d.label}</legend>{d.values.map((v) => <label class="fv"><input type="checkbox" name={d.key} value={v} /><span>{v}</span><span class="q"></span></label>)}</fieldset>)}
+        {defs.map((d) => <details class="fd" name="filtre" data-facet={d.key} data-label={d.label}><summary>{d.label}<b data-n hidden></b><Icon name="down" /></summary><fieldset><legend class="vh">{d.label}</legend>{d.values.map((v) => <label class="fv"><input type="checkbox" name={d.key} value={v} /><span>{v}</span><span class="q"></span></label>)}</fieldset></details>)}
       </div>
-      <div>
         <div class="bar2">
           <p class="cnt">{list.length} produits</p>
           <button class="btn alt fbtn" type="button" data-fopen><Icon name="filter" /><span>Filtrer<span data-nf></span></span></button>
           <label class="sel"><span class="vh">Trier par</span><select data-sort><option value="choix">Notre sélection</option><option value="nom">Nom, de A à Z</option>{long && <><option value="court">Du plus court au plus long</option><option value="long">Du plus long au plus court</option></>}</select></label>
         </div>
+      </div>
+      <div>
         <div class="on"></div>
         <div class="grid">{list.map((f, i) => <Card f={f} h="h2" eager={i < 4} sizes="(min-width:1240px) 24vw, (min-width:700px) 33vw, 50vw" />)}</div>
         <div class="none" hidden></div>

@@ -7,3 +7,5 @@ playwright-report/
 .env
 public/app.js
 public/data.js
+public/3d.js
+__pycache__/

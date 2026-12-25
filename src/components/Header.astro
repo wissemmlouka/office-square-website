@@ -3,19 +3,20 @@ import type { Category } from '../data/categories';
 import { url } from '../data/images';
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
+import Img from './Img.astro';
 interface Props { current?: string; categories: Category[] }
 const { current, categories } = Astro.props;
 ---
-<header class="head"><div class="wrap">
+<header class="head"><div class="wrap"><div class="pill">
   <a class="brand" href={url('/')} aria-label="Office Square, accueil"><Logo /></a>
-  <nav aria-label="Catalogue" style="height:100%">
+  <nav aria-label="Catalogue">
     <ul class="nav">
       {categories.map((c) => (
         <li>
           <a href={url(`/${c.slug}/`)} aria-current={current === c.slug ? 'true' : undefined}>{c.short}</a>
           {c.subs.length > 0 && <>
             <button class="more" type="button" aria-expanded="false" aria-label={`Ouvrir le menu ${c.name}`} data-more><Icon name="down" /></button>
-            <ul class="sub">{c.subs.map((s) => <li><a href={url(`/${c.slug}/${s.slug}/`)}>{s.name}</a></li>)}<li><a href={url(`/${c.slug}/`)}>Tout voir</a></li></ul>
+            <ul class="sub">{c.subs.map((s) => <li><a href={url(`/${c.slug}/${s.slug}/`)}><Img id={s.image} alt="" sizes="300px" max={640} /><span>{s.name}</span></a></li>)}<li class="all"><a href={url(`/${c.slug}/`)}>Tous les {c.name.toLowerCase()}</a></li></ul>
           </>}
         </li>
       ))}
@@ -26,9 +27,9 @@ const { current, categories } = Astro.props;
     </ul>
   </nav>
   <div class="tools">
-    <a class="t find" href={url('/recherche/')} data-open="find" aria-label="Rechercher un produit"><Icon name="search" /><span>Rechercher</span></a>
+    <a class="t find" href={url('/recherche/')} data-open="find" aria-label="Rechercher un produit"><Icon name="search" /></a>
     <a class="t favl" href={url('/favoris/')} aria-label="Favoris"><Icon name="heart" /><span class="n" data-nfav hidden></span></a>
-    <a class="t" href={url('/panier/')} data-open="cart" aria-label="Panier"><Icon name="bag" /><span class="n" data-ncart hidden></span></a>
+    <a class="t cartl" href={url('/panier/')} data-open="cart" aria-label="Panier"><Icon name="bag" /><span class="n" data-ncart hidden></span></a>
     <button class="t burger" type="button" data-open="menu" aria-label="Menu"><Icon name="menu" /></button>
   </div>
-</div></header>
+</div></div></header>
