@@ -6,6 +6,7 @@ import { meta, url } from '../data/images';
 import Img from './Img.astro';
 import Icon from './Icon.astro';
 import { TROIS } from '../data/trois-d';
+import { VIDEOS } from '../data/videos';
 interface Props { f: Family; eager?: boolean; sizes?: string; h?: 'h2' | 'h3' }
 const { f, eager = false, sizes, h: H = 'h3' } = Astro.props;
 const r = f.refs[0];
@@ -21,7 +22,7 @@ const packshot = meta(main).kind === 'pack';
   <div class:list={['im', packshot && 'pk']}>
     <Img id={main} alt="" sizes={sizes} eager={eager} max={1000} />
     {second && packshot && <Img id={second} alt="" class="two" sizes={sizes} max={1000} />}
-    {f.refs.some((x) => TROIS[x.ref]) && <span class="d3"><Icon name="cube" />3D</span>}
+    {(f.refs.some((x) => TROIS[x.ref]) || VIDEOS[f.slug]) && <span class="d3s">{f.refs.some((x) => TROIS[x.ref]) && <span class="d3"><Icon name="cube" />3D</span>}{VIDEOS[f.slug] && <span class="d3"><Icon name="film" />Vidéo</span>}</span>}
   </div>
   <button class="cmp" type="button" data-cmp={f.slug} aria-pressed="false" aria-label={`Comparer ${f.name}`}><Icon name="compare" /></button>
   <button class="fav" type="button" data-fav={f.slug} aria-pressed="false" aria-label={`Ajouter ${f.name} aux favoris`}><Icon name="heart" /></button>

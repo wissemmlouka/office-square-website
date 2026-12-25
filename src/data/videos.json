@@ -1,0 +1,132 @@
+{
+  "rhea": {
+    "src": "rhea.mp4",
+    "affiche": "rhea.webp",
+    "l": 1280,
+    "h": 960,
+    "s": 24.6,
+    "note": "Film d’exemple, réalisé avec les photos de la gamme et le modèle 3D indicatif.",
+    "etapes": [
+      {
+        "t": 0,
+        "n": "Au bureau",
+        "p": "Rhea avec appui-tête, à un poste de travail."
+      },
+      {
+        "t": 4,
+        "n": "Hauteur",
+        "p": "Le siège monte ou descend selon votre taille."
+      },
+      {
+        "t": 7.1,
+        "n": "Accoudoirs",
+        "p": "Ils se règlent pour poser les bras sans lever les épaules."
+      },
+      {
+        "t": 10.2,
+        "n": "Lombaires",
+        "p": "L’appui se place au creux du dos."
+      },
+      {
+        "t": 13.4,
+        "n": "Inclinaison",
+        "p": "Le dossier suit le dos, en quatre positions."
+      },
+      {
+        "t": 16.5,
+        "n": "Appui-tête",
+        "p": "Il se règle en hauteur."
+      },
+      {
+        "t": 19.6,
+        "n": "En équipe",
+        "p": "Le même siège dans un bureau partagé."
+      }
+    ]
+  },
+  "cabine-silen": {
+    "src": "cabine-silen.mp4",
+    "affiche": "cabine-silen.webp",
+    "l": 1280,
+    "h": 960,
+    "s": 17.8,
+    "note": "Film d’exemple, monté avec les photos de la gamme.",
+    "etapes": [
+      {
+        "t": 0,
+        "n": "Dans l’open space",
+        "p": "La cabine se pose dans l’espace de travail."
+      },
+      {
+        "t": 4.6,
+        "n": "Porte vitrée",
+        "p": "La façade en verre garde la lumière du bureau."
+      },
+      {
+        "t": 8.7,
+        "n": "Debout",
+        "p": "Une tablette pour poser l’ordinateur pendant l’appel."
+      },
+      {
+        "t": 12.8,
+        "n": "Assis",
+        "p": "La place d’un fauteuil pour les appels plus longs."
+      }
+    ]
+  },
+  "k-108": {
+    "src": "k-108.mp4",
+    "affiche": "k-108.webp",
+    "l": 1280,
+    "h": 960,
+    "s": 17.2,
+    "note": "Film d’exemple, monté avec les photos de la gamme.",
+    "etapes": [
+      {
+        "t": 0,
+        "n": "En salle",
+        "p": "Des chaises de formation, sans table à installer."
+      },
+      {
+        "t": 4.6,
+        "n": "Tablette",
+        "p": "Chaque chaise porte sa tablette."
+      },
+      {
+        "t": 8.7,
+        "n": "Écrire",
+        "p": "La place d’un carnet ou d’un ordinateur."
+      },
+      {
+        "t": 12.8,
+        "n": "En groupe",
+        "p": "Les roulettes changent la salle de disposition."
+      }
+    ]
+  },
+  "ara": {
+    "src": "ara.mp4",
+    "affiche": "ara.webp",
+    "l": 1280,
+    "h": 960,
+    "s": 14.2,
+    "note": "Film d’exemple, monté avec les photos de la gamme.",
+    "etapes": [
+      {
+        "t": 0,
+        "n": "Au bureau",
+        "p": "Ara devant une table de formation."
+      },
+      {
+        "t": 4.6,
+        "n": "Articulation",
+        "p": "L’assise se relève autour de ce pivot."
+      },
+      {
+        "t": 9.2,
+        "n": "En réunion",
+        "p": "La même chaise autour d’une grande table."
+      }
+    ]
+  }
+}

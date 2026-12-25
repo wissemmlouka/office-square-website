@@ -17,7 +17,7 @@ for (const f of walk(out)) {
   };
   let h = fs.readFileSync(f, 'utf8');
   h = h.replace(/<link rel="preload"[^>]*as="font"[^>]*>/g, '').replace('</head>', '<style>@view-transition{navigation:none}</style></head>').replace(/<script type="speculationrules">.*?<\/script>/gs, '')
-    .replace(/\b(href|src|action)="([^"]*)"/g, (m, a, u) => `${a}="${rel(u)}"`)
+    .replace(/\b(href|src|action|poster)="([^"]*)"/g, (m, a, u) => `${a}="${rel(u)}"`)
     .replace(/\bsrcset="([^"]*)"/g, (m, s) => `srcset="${s.split(', ').map((x) => rel(x)).join(', ')}"`);
   fs.writeFileSync(f, h);
 }

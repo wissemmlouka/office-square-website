@@ -15,6 +15,8 @@ const REGLAGES: Record<string, [string, string][]> = {
   'dress-roulettes': [['hauteur', 'Hauteur']],
 };
 
+type Mode = 'photos' | '3d' | 'video';
+
 export function product(root: HTMLElement) {
   const f = fam(root.dataset.s!)!, q = new URLSearchParams(location.search), r0 = refOf(f, q.get('ref'));
   const st: State = { r: r0, c: sameColour(r0, q.get('coloris') ?? undefined) };
@@ -43,11 +45,12 @@ export function product(root: HTMLElement) {
     $$<HTMLAnchorElement>('[data-ask]', root).forEach((a) => (a.href = wa(`Bonjour, j’ai une question sur : ${label()} (réf. ${st.r.r}).`)));
   };
   const wa = (t: string) => `https://wa.me/${data.wa}?text=${encodeURIComponent(t)}`;
-  const url = () => { const s = new URL(productUrl(f, st.r, st.c)).search; history.replaceState(null, '', (s || location.pathname) + (in3d ? '#3d' : '')); };
+  const url = () => { const s = new URL(productUrl(f, st.r, st.c)).search; history.replaceState(null, '', (s || location.pathname) + (mode === 'photos' ? '' : `#${mode}`)); };
 
   // ————— Vue 3D —————
   const vue = webgl() ? $('[data-vue3]', root) : null, tabs = $$('[data-vue]', root), regl = $('[data-regl]', root);
-  let v: Vue | null = null, opening: Promise<void> | null = null, in3d = false, shown = '';
+  const film = $('[data-film]', root), clip = film && $<HTMLVideoElement>('video', film), moments = $('[data-moments]', root);
+  let v: Vue | null = null, opening: Promise<void> | null = null, shown = '', mode: Mode = 'photos';
   /** Traits de cote autour du modèle, avec les dimensions du catalogue. */
   const cotes = () => {
     const svg = vue && $('.cotes', vue); if (!svg || !v) return;
@@ -76,18 +79,34 @@ export function product(root: HTMLElement) {
     shown = key;
     if (!v) $<HTMLImageElement>('.poster', vue)!.src = vignette(p.id, 900);
     reglages(); $('[data-cotes]', vue)!.hidden = !parseDims(st.r.d) || f.c === 'sieges';
-    if (!v) await (opening ??= vue3d($('[data-v3d]', vue)!, { label: `${label()}, vue en 3D.`, angle: 32, marge: 1.3, entree: true, onmove: cotes }).then((x) => { v = x; }));
+    if (!v) await (opening ??= vue3d($('[data-v3d]', vue)!, { label: `${label()}, vue en 3D.`, angle: 32, marge: 1.42, decalage: [0, .07], entree: true, onmove: cotes }).then((x) => { v = x; }));
     if (!v) { $('[data-astuce]', vue)!.textContent = 'La vue 3D ne s’ouvre pas sur cet appareil.'; $('.outils', vue)!.hidden = true; regl!.hidden = true; opening = null; shown = ''; return; }
-    try { await v.show([place3d(st.r, st.c) ?? p]); cotes(); } catch { shown = ''; go(false); toast('La vue 3D n’a pas pu se charger. Vérifiez la connexion, puis réessayez.'); }
+    try { await v.show([place3d(st.r, st.c) ?? p]); cotes(); } catch { shown = ''; go('photos'); toast('La vue 3D n’a pas pu se charger. Vérifiez la connexion, puis réessayez.'); }
   };
-  const go = (on: boolean) => {
-    if (!vue) return;
-    in3d = on && !!st.r.m;
-    vue.hidden = !in3d; stage.hidden = in3d; regl!.hidden = !in3d; thumbs.classList.toggle('off', in3d);
-    tabs.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.vue === '3d') === in3d)));
-    if (in3d) void draw3d();
+  /** Photos, vue 3D ou vidéo : une seule à la fois. Une vue absente du produit ramène aux photos. */
+  const go = (m: Mode) => {
+    mode = (m === '3d' && vue && st.r.m) || (m === 'video' && film) ? m : 'photos';
+    stage.hidden = mode !== 'photos'; thumbs.classList.toggle('off', mode !== 'photos');
+    if (vue) { vue.hidden = mode !== '3d'; regl!.hidden = mode !== '3d'; }
+    if (film) { film.hidden = mode !== 'video'; if (moments) moments.hidden = mode !== 'video'; if (mode !== 'video') clip!.pause(); }
+    tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vue === mode)));
+    if (mode === '3d') void draw3d();
   };
-  tabs.forEach((b) => b.addEventListener('click', () => { go(b.dataset.vue === '3d'); url(); say(in3d ? 'Vue 3D' : 'Photos'); }));
+  tabs.forEach((b) => b.addEventListener('click', () => { go(b.dataset.vue as Mode); url(); say(b.textContent!); if (mode === 'video') lire(); }));
+
+  // ————— Vidéo —————
+  const lire = () => { if (clip?.error) clip.load(); clip?.play().catch(() => { /* le bouton de lecture reste affiché */ }); };
+  if (film && clip) {
+    const et = JSON.parse(clip.dataset.etapes!) as [number, string, string][], b = moments ? $$('[data-t]', moments) : [];
+    // Les moments servent aussi de sous-titres, lisibles en plein écran.
+    if (et.length && 'VTTCue' in window) { const t = clip.addTextTrack('captions', 'Français', 'fr'); et.forEach(([d, n, p], i) => t.addCue(new VTTCue(d, et[i + 1]?.[0] ?? 36e3, p || n))); t.mode = 'showing'; }
+    clip.controls = false;
+    const ici = () => { let k = -1; et.forEach(([d], i) => { if (clip.currentTime >= d - .05) k = i; }); b.forEach((x, i) => (i === k && film.classList.contains('lu') ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'))); };
+    clip.addEventListener('play', () => { film.classList.add('lu'); clip.controls = true; ici(); }); clip.addEventListener('timeupdate', ici);
+    clip.addEventListener('error', () => { if (mode === 'video') { go('photos'); url(); toast('La vidéo n’a pas pu se charger. Vérifiez la connexion, puis réessayez.'); } });
+    $('[data-lire]', film)!.addEventListener('click', () => { lire(); clip.focus(); });
+    b.forEach((x) => x.addEventListener('click', () => { const t = +x.dataset.t!, va = () => { clip.currentTime = t + .01; lire(); }; if (clip.readyState) va(); else { clip.addEventListener('loadedmetadata', va, { once: true }); clip.load(); } }));
+  }
   regl?.addEventListener('input', (e) => { const i = e.target as HTMLInputElement; if (i.dataset.regle) v?.set(i.dataset.regle, +i.value / 100, 160); });
   vue?.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-zoom],[data-cotes]'); if (!b) return;
@@ -102,14 +121,15 @@ export function product(root: HTMLElement) {
   const sync = () => {
     const now = imgs().join(); if (now !== ids) { ids = now; gallery(); }
     text();
-    const b3 = $('.bascule', root); if (b3) b3.hidden = !vue || !st.r.m;
-    if (vue) { if (in3d) { if (st.r.m) void draw3d(); else go(false); } }
+    const b3 = $('[data-vue="3d"]', root), a3 = !!vue && !!st.r.m; if (b3) b3.hidden = !a3;
+    const seg = $('.bascule', root); if (seg) seg.hidden = !a3 && !film;
+    if (mode === '3d') go('3d');
   };
   mountOptions($('[data-op]', root)!, f, st, () => { sync(); url(); }, 'p');
   sync();
-  if (location.hash === '#3d') go(true);
+  if (/^#(3d|video)$/.test(location.hash)) go(location.hash.slice(1) as Mode);
   $$('[data-buy]', root).forEach((b) => b.addEventListener('click', () => addAndShow(f.s, st.r.r, st.c?.n ?? '', qty.get())));
-  thumbs.addEventListener('click', (e) => { const b = (e.target as Element).closest('button'); if (!b) return; if (in3d) { go(false); url(); } show($$('button', thumbs).indexOf(b)); });
+  thumbs.addEventListener('click', (e) => { const b = (e.target as Element).closest('button'); if (!b) return; if (mode !== 'photos') { go('photos'); url(); } show($$('button', thumbs).indexOf(b)); });
   let x0 = 0, y0 = 0;
   stage.addEventListener('touchstart', (e) => { x0 = e.touches.length > 1 ? NaN : e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
   stage.addEventListener('touchend', (e) => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 45 && Math.abs(d) > 1.5 * Math.abs(e.changedTouches[0].clientY - y0)) { const n = imgs().length; show((cur + (d < 0 ? 1 : n - 1)) % n); } }, { passive: true });

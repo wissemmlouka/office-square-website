@@ -29,6 +29,7 @@ export const data = document.body.dataset;
 const ICON: Record<string, string> = {
   plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', close: 'M5 5l14 14M19 5 5 19', check: 'M4.5 12.5l5 5 10-11',
   heart: 'M12 20.3 4.2 12.6a4.9 4.9 0 0 1 0-7 4.9 4.9 0 0 1 7 0l.8.8.8-.8a4.9 4.9 0 0 1 7 7z', compare: 'M4 4h6v16H4zM14 4h6v16h-6z',
+  film: 'M5 6.5h14a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 16V8A1.500 1.500 0 0 1 5 6.500zM10.500 9.500v5l4-2.500z',
   cube: 'M12 3l8 4.5v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9', turn: 'M3.500 11.500c0-2 3.800-3.700 8.500-3.700s8.500 1.700 8.500 3.700c0 1.700-2.700 3.100-6.300 3.500M3.500 11.500c0 1.400 1.800 2.600 4.400 3.200M10.800 12.300l3.400 2.700-3.400 2.800',
 };
 export const icon = (n: string) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[n]}"/></svg>`;

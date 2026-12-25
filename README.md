@@ -42,6 +42,12 @@ Pour essayer sans back-office : `npm run api:essai`, puis `PUBLIC_API_URL=http:/
 
 Le client voit « Demande reçue » seulement si le serveur a renvoyé une référence. En cas de panne, le panier reste et un nouvel essai ne crée pas de doublon. Sans adresse, la maquette montre la demande sans l'envoyer, et le site final garde seulement WhatsApp et e-mail.
 
+## Vidéos de produit
+
+Un produit peut être montré en vidéo, en 3D, ou les deux : la fiche propose seulement ce qui existe. Pour une vidéo, déposer le `.mp4` (H.264) et son image d'ouverture dans `public/videos/`, puis ajouter sa ligne dans `src/data/videos.json`. `etapes` (moments cliquables et sous-titres) et `note` sont facultatifs. Les quatre films actuels sont des exemples montés à partir des photos et du modèle 3D.
+
+Partenaires et témoignages : `src/data/confiance.ts`, repris mot pour mot d'office-square.tn.
+
 ## Vue 3D
 
 Les modèles sont dans `public/3d/`, reliés aux références par `src/data/trois-d.ts`. Ils sont dessinés d'après les photos et les dimensions du catalogue avec `tools/3d/` (Blender en Python) : ce sont des modèles indicatifs. Le moteur 3D se charge seulement quand une vue approche de l'écran ou est ouverte.
@@ -49,7 +55,8 @@ Les modèles sont dans `public/3d/`, reliés aux références par `src/data/troi
 ## Mettre en production
 
 - Remplir `docs/A-CONFIRMER.md`, puis construire avec `PUBLIC_MAQUETTE=false`, `PUBLIC_SITE_URL` et `PUBLIC_API_URL`.
-- Servir en HTTPS, avec compression, et un cache long pour `/img/`, `/3d/` et `/fonts/`.
+- Servir en HTTPS, avec compression, et un cache long pour `/img/`, `/3d/`, `/videos/` et `/fonts/`.
+- Le serveur doit accepter les requêtes partielles (`Range`), pour avancer dans une vidéo.
 - En-têtes conseillés : `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
 - Poser les redirections de `docs/redirections.csv`.
 

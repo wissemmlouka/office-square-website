@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 const sent = async (p: Page) => { await p.addInitScript(() => { (window as any).opened = []; window.open = ((u: string) => { (window as any).opened.push(u); return null; }) as any; }); };
@@ -168,6 +169,33 @@ test('vue 3D : s’ouvre, tourne, montre les cotes, revient aux photos', async (
   await page.locator('[data-cotes]').click(); await expect(v).toContainText(/360/);
   await page.getByRole('button', { name: 'Photos' }).click(); await expect(v).toBeHidden();
 });
+test('vidéo : se lit, saute à un moment, laisse la place à la 3D et aux photos', async ({ page }) => {
+  // Le petit serveur des tests ne sait pas envoyer un morceau de fichier, ce qu'un vrai hébergement fait : on le fait ici.
+  await page.route('**/videos/*.mp4', async (r) => {
+    const b = fs.readFileSync(`dist${new URL(r.request().url()).pathname}`), [, x = '0', y] = /bytes=(\d+)-(\d*)/.exec(r.request().headers().range ?? '') ?? [], fin = y ? +y : b.length - 1;
+    await r.fulfill({ status: 206, contentType: 'video/mp4', headers: { 'accept-ranges': 'bytes', 'content-range': `bytes ${x}-${fin}/${b.length}` }, body: b.subarray(+x, fin + 1) });
+  });
+  await page.goto('/produit/rhea/'); await page.getByRole('button', { name: 'Vidéo', exact: true }).click(); await expect(page).toHaveURL(/#video/);
+  const v = page.locator('[data-film] video'), t = () => v.evaluate((x: HTMLVideoElement) => x.currentTime);
+  await expect.poll(t).toBeGreaterThan(.2); await expect(page.locator('[data-lire]')).toBeHidden(); await expect(page.locator('.stage')).toBeHidden();
+  await page.getByRole('button', { name: /Inclinaison/ }).click(); await expect.poll(t).toBeGreaterThan(13.3); await expect(page.locator('.moments [aria-current]')).toContainText('Inclinaison');
+  await page.getByRole('button', { name: 'Vue 3D' }).click(); await expect(page.locator('.vue3 canvas')).toBeVisible({ timeout: 20_000 }); await expect(page.locator('[data-film]')).toBeHidden(); expect(await v.evaluate((x: HTMLVideoElement) => x.paused)).toBe(true);
+  await page.locator('.thumbs button').nth(1).click(); await expect(page.locator('.stage')).toBeVisible(); await expect(page).not.toHaveURL(/#/);
+});
+
+test('vidéo seule : pas de bouton 3D, et retour aux photos si le fichier manque', async ({ page }) => {
+  await page.route('**/videos/*.mp4', (r) => r.abort()); await page.goto('/produit/ara/#video');
+  await expect(page.locator('[data-film]')).toBeVisible(); await expect(page.getByRole('button', { name: 'Vue 3D' })).toHaveCount(0);
+  await page.locator('[data-lire]').click(); await expect(page.locator('.stage')).toBeVisible(); await expect(page.locator('#say')).toContainText('La vidéo n’a pas pu se charger');
+});
+
+test('accueil : 3D ou vidéo au choix, partenaires et témoignages', async ({ page }) => {
+  await page.goto('/'); const z = page.locator('[data-voir]'); await expect(z.locator('[data-rail="3d"]')).toBeVisible();
+  await z.locator('label', { hasText: 'Vidéo' }).click(); await expect(z.locator('[data-rail="3d"]')).toBeHidden(); await expect(z.locator('[data-rail=video] a')).toHaveCount(4);
+  await expect(page.locator('.marques img')).toHaveCount(3); await expect(page.locator('.avis figure')).toHaveCount(2);
+  await z.locator('[data-rail=video] a').first().click(); await expect(page).toHaveURL(/produit\/rhea\/#video/); await expect(page.locator('[data-film]')).toBeVisible();
+});
+
 test('sans WebGL : les photos restent, pas de bouton 3D mort', async ({ page }) => {
   await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: any[]) { return /webgl/.test(t) ? null : (g as any).call(this, t, ...a); } as any; });
   await page.goto('/produit/rhea/#3d'); await expect(page.locator('.stage img').first()).toBeVisible(); await expect(page.getByRole('button', { name: 'Vue 3D' })).toBeHidden();

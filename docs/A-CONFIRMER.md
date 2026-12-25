@@ -15,6 +15,8 @@
 - [ ] MS-G01 et MS-T01-20, marqués indisponibles sur le site actuel.
 
 - [ ] Adresse du back-office, durée de conservation des demandes, et qui répond.
+- [ ] Témoignages de Mohamed Njeh et Mohammed Chakroun, logos Diemme, About Office et Silen : repris d'office-square.tn, accord à confirmer.
+- [ ] Vidéos : 4 films d'exemple, à remplacer par de vraies vidéos tournées au showroom ou fournies par les fabricants.
 - [ ] Modèles 3D : 33 produits, dessinés d'après photos. À comparer avec les produits réels, ou à remplacer par les fichiers des fabricants.
 
 ## Fiches à vérifier (incohérences du site actuel)

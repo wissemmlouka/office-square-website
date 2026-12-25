@@ -129,3 +129,11 @@ export function room(root: HTMLElement) {
   };
   root.addEventListener('input', draw); draw();
 }
+
+/** « Vue 3D » ou « Vidéo » : deux façons de découvrir un produit, une rangée à la fois. */
+export function voir(root: HTMLElement) {
+  const mot = $('[data-mot]', root)!, r = $$('[data-rail]', root), dit: Record<string, string> = { '3d': mot.textContent!, video: 'Le produit en situation, détail par détail.' };
+  const draw = (k: string) => { r.forEach((x) => (x.hidden = x.dataset.rail !== k)); mot.textContent = dit[k]; };
+  root.addEventListener('change', (e) => draw((e.target as HTMLInputElement).value));
+  draw($<HTMLInputElement>('input:checked', root)!.value);
+}
