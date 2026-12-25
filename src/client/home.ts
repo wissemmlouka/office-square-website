@@ -113,7 +113,7 @@ export async function room(root: HTMLElement) {
   const tables: T[] = families.filter((f) => f.c === 'tables').flatMap((f) => f.r.map((r) => { const d = parseDims(r.d); return d ? { s: f.s, n: f.n, r: r.r, m: r.m, L: d[0], W: d[1], round: d[0] === d[1] && /Ø|ronde/i.test((r.d ?? '') + f.t) } : null; }).filter((x): x is NonNullable<typeof x> => !!x));
   const inL = $<HTMLInputElement>('[name=sl]', root)!, inW = $<HTMLInputElement>('[name=sw]', root)!, box = $('[data-v3d]', root)!, plan = $('[data-plan]', root)!, out = $('[data-found]', root)!, svg = $('.cotes', root)!;
   const P = 90, m = (v: number) => (v / 100).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' m';
-  let v: Vue | null = null, fit: T[] = [], i = 0, vu = '';
+  let v: Vue | null = null, fit: T[] = [], i = 0, vu: string | null = null;
   const dims = () => [Math.max(+inL.value, +inW.value), Math.min(+inL.value, +inW.value)];
   /** Chaises autour de la table, en cm depuis le centre : une tous les 72 cm, et une à chaque bout des grandes tables. */
   const chaises = (t: T) => {
