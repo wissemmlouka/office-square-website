@@ -177,7 +177,7 @@ export class Vue {
     if (!this.room.children.length) {
       const sol = new Mesh(new PlaneGeometry(1, 1), new MeshStandardMaterial({ map: parquet(), roughness: .72 })); sol.rotation.x = -Math.PI / 2; sol.position.y = -.004; sol.renderOrder = -2; sol.name = 'sol';
       const socle = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ color: 0xdedcd5, roughness: .9 })); socle.name = 'socle'; this.room.add(sol, socle);
-      const mat = new MeshStandardMaterial({ color: 0xf6f4ef, roughness: .95 });
+      const mat = new MeshStandardMaterial({ color: 0xf6f4ef, roughness: .95, emissive: 0xf6f4ef, emissiveIntensity: .2 });
       for (const [x, z] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const g = new Group(); for (let i = 0; i < (z === 1 ? 2 : 1); i++) g.add(new Mesh(new BoxGeometry(), mat)); this.murs.push({ m: g, x, z }); this.room.add(g); }
       this.s.add(this.room);
     }

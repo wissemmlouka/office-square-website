@@ -171,7 +171,7 @@ export function checkout(root: HTMLElement) {
   if (!l.length) { root.innerHTML = emptyCart(); return; }
   keep(form, 'commande');
   const drawSum = () => {
-    $('[data-sum]', root)!.innerHTML = `<ul style="display:grid;gap:12px">${cart.all().map((x) => { const { f, r, c, img, q } = resolve(x); return `<li class="found" style="grid-template-columns:64px 1fr;min-height:0">${pic(img, '', '64px', { max: 320 }).replace('<img ', '<img style="width:64px;height:64px" ')}<span><b>${esc(f.n)}</b><span class="small">${q} × ${esc(optText(r, c) || `réf. ${r.r}`)}</span></span></li>`; }).join('')}</ul>${sumHtml()}<a class="link" href="${page('/panier/')}">Modifier le panier</a>`;
+    $('[data-sum]', root)!.innerHTML = `<ul style="display:grid;gap:12px">${cart.all().map((x) => { const { f, r, c, img, q } = resolve(x); return `<li class="art">${pic(img, '', '64px', { max: 320 })}<span><b>${esc(f.n)}</b>${q} × ${esc((optText(r, c) || `réf. ${r.r}`).replace(/ :/g, '\u00a0:'))}</span></li>`; }).join('')}</ul>${sumHtml()}<a class="link" href="${page('/panier/')}">Modifier le panier</a>`;
     $$('[data-cta]', root).forEach((x) => (x.textContent = cta()));
   };
   const v = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement | RadioNodeList | null)?.value ?? '').trim();

@@ -579,6 +579,9 @@ div.on:not(.v3d) { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1
 .cartp { display: grid; grid-template-columns: minmax(0, 8fr) minmax(340px, 4fr); gap: clamp(24px, 3vw, 48px); align-items: start; }
 .sum { background: #d9e7e6; border-radius: var(--r-l); padding: 1.5rem; display: grid; gap: 1rem; position: sticky; top: calc(var(--head) + 6px); }
 .sum h2 { font-size: 1.4375rem; }
+.sum .art { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 0.875rem; align-items: center; font-size: 0.9375rem; line-height: 1.35; }
+.sum .art img { width: 4rem; height: 4rem; object-fit: cover; border-radius: 12px; background: #fff; }
+.sum .art b { display: block; font-size: 1.0625rem; }
 .sum .btn.alt { background: #fff; }
 :is(.sum, #cart) dl { display: grid; gap: 0.5rem; }
 :is(.sum, #cart) dl div { display: flex; justify-content: space-between; gap: 1rem; }
