@@ -3,7 +3,7 @@ const env = (import.meta as any).env ?? {};
 
 export const config = {
   name: 'Office Square',
-  /** Tant que « true » : bandeau de maquette, pages non indexées, mention dans les messages envoyés. */
+  /** Tant que « true » : pages non indexées, prix et avis d'exemple possibles, mention dans les messages envoyés. */
   maquette: (env.PUBLIC_MAQUETTE ?? 'true') !== 'false',
   /** Adresse du back-office qui reçoit les demandes (docs/api). Vide : rien n'est envoyé, et le site le dit. */
   apiUrl: String(env.PUBLIC_API_URL ?? '').replace(/\/+$/, ''),

@@ -1,23 +1,27 @@
 ---
-/** Jusqu'à trois marques en grand, avec un de leurs produits. Les suivantes forment un mur de logos, replié au-delà de douze. */
+/** Une carte par marque, avec un de ses produits, dans une rangée qui défile. Au-delà de six, un panneau montre toutes les marques d'un coup. */
 import Img from './Img.astro';
 import Icon from './Icon.astro';
+import Rangee from './Rangee.astro';
 import { base, url } from '../data/images';
 import { families } from '../data/catalogue';
 import type { Partenaire } from '../data/confiance';
 interface Props { liste: Partenaire[]; id?: string }
 const { liste, id = 'h-part' } = Astro.props;
-const grands = liste.filter((p) => p.photo).slice(0, 3), mur = liste.filter((p) => !grands.includes(p)), VUS = 12;
-const nombre = (p: Partenaire) => families.filter((f) => (f.specs ?? []).some(([k, v]) => k === 'Fabricant' && v === p.nom)).length;
-const lien = (p: Partenaire) => p.lien ? url(p.lien) : nombre(p) ? url(`/recherche/?q=${encodeURIComponent(p.nom)}`) : undefined;
+const marques = liste.map((p) => {
+  const n = p.exemple ? 0 : families.filter((f) => (f.specs ?? []).some(([k, v]) => k === 'Fabricant' && v === p.nom)).length;
+  return { ...p, n, href: p.lien ? url(p.lien) : n ? url(`/recherche/?q=${encodeURIComponent(p.nom)}`) : undefined };
+});
 ---
-<section class="block wrap" aria-labelledby={id}>
-  <div class="sh"><div><h2 id={id}>Nos partenaires</h2><p>Des marques européennes spécialisées dans le mobilier de bureau professionnel.</p></div></div>
-  <ul class="marques">{grands.map((p) => { const n = nombre(p); return (
-    <li><a href={lien(p)}>
-      <div class:list={['ph', p.fond && 'seul']} style={p.fond ? `--champ:${p.fond}` : undefined}><Img id={p.photo!} alt={p.alt ?? ''} sizes="(min-width:700px) 33vw, 82vw" pos={p.pos} /></div>
-      <div class="pied">{p.logo ? <img src={`${base}marques/${p.logo}`} width={p.l} height={p.h} alt={p.nom} loading="lazy" style={`--t:${p.taille ?? 32}px`} /> : <b>{p.nom}</b>}<span>{n > 1 ? `${n} modèles` : n ? '1 modèle' : ''}</span><i class="rond" aria-hidden="true"><Icon name="right" /></i></div>
-    </a></li>); })}</ul>
-  {mur.length > 0 && <ul class="mur" data-mur>{mur.map((p, i) => { const T = lien(p) ? 'a' : 'span'; return <li class:list={[i >= VUS && 'plus']}><T href={lien(p)}>{p.logo ? <img src={`${base}marques/${p.logo}`} width={p.l} height={p.h} alt={p.nom} loading="lazy" style={`--t:${p.taille ?? 32}px`} /> : p.nom}</T></li>; })}</ul>}
-  {mur.length > VUS && <button class="btn alt" type="button" data-toutes aria-expanded="false">Voir les {liste.length} marques</button>}
+<section class="block wrap" aria-labelledby={id} data-marques>
+  <div class="sh"><div><h2 id={id}>Nos partenaires</h2><p>Des marques européennes spécialisées dans le mobilier de bureau professionnel.</p></div>{liste.length > 6 && <button class="link" type="button" data-toutes>Voir les {liste.length} marques</button>}</div>
+  <Rangee nom="Marques partenaires" pas="Marques" class="marques" liste>{marques.map((p) => { const T = p.href ? 'a' : 'div'; return (
+    <li><T class="mq" href={p.href}>
+      <div class:list={['ph', p.fond && 'seul']} style={p.fond ? `--champ:${p.fond}` : undefined}>{p.photo && <Img id={p.photo} alt={p.alt ?? ''} sizes="(min-width:1000px) 330px, (min-width:700px) 40vw, 74vw" max={960} pos={p.pos} />}{p.exemple && <span class="ex">Exemple</span>}</div>
+      <div class="pied">{p.logo ? <img src={`${base}marques/${p.logo}`} width={p.l} height={p.h} alt={p.nom} loading="lazy" style={`--t:${p.taille ?? 32}px`} /> : <b>{p.nom}</b>}{p.n > 0 && <span>{p.n > 1 ? `${p.n} modèles` : '1 modèle'}</span>}{p.href && <Icon name="right" />}</div>
+    </T></li>); })}</Rangee>
+  {liste.length > 6 && <dialog id="toutes-marques" class="grand" aria-labelledby="tm-t">
+    <div class="dh"><h2 id="tm-t">{liste.length} marques partenaires</h2><button class="x" type="button" data-close aria-label="Fermer les marques"><Icon name="close" /></button></div>
+    <ul class="mur">{marques.map((p) => { const T = p.href ? 'a' : 'div'; return <li><T href={p.href}>{p.logo ? <img src={`${base}marques/${p.logo}`} width={p.l} height={p.h} alt={p.nom} loading="lazy" style={`--t:${p.taille ?? 32}px`} /> : p.nom}{p.exemple && <span class="ex">Exemple</span>}</T></li>; })}</ul>
+  </dialog>}
 </section>

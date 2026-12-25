@@ -138,18 +138,57 @@ export function voir(root: HTMLElement) {
   draw($<HTMLInputElement>('input:checked', root)!.value);
 }
 
-/** Avis : flèches seulement si la rangée déborde, « Lire la suite » seulement si le texte est coupé. */
+/** Rangée : flèches, glisser à la souris avec un peu d'élan, jauge de position. Le doigt, le pavé tactile et le clavier gardent le défilement du navigateur. */
+export function rangee(root: HTMLElement) {
+  const p = $('[data-piste]', root)!, cde = $('[data-cde]', root)!, j = $('[data-jauge]', root)!, b = $$<HTMLButtonElement>('[data-va]', root), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cartes = () => [...p.firstElementChild!.children] as HTMLElement[], max = () => p.scrollWidth - p.clientWidth;
+  const debut = () => parseFloat(getComputedStyle(cartes()[0]).scrollMarginLeft) || 0;
+  /* Position de chaque carte une fois calée au début de la rangée. */
+  const arrets = () => { const x0 = p.getBoundingClientRect().left + debut() - p.scrollLeft; return cartes().map((c) => Math.max(0, Math.min(max(), c.getBoundingClientRect().left - x0))); };
+  let but: number | null = null, fin = 0;
+  const va = (x: number) => { but = x; p.classList.add('libre'); p.scrollTo({ left: x, behavior: calme ? 'auto' : 'smooth' }); clearTimeout(fin); fin = window.setTimeout(pose, 900); etat(); };
+  const pose = () => { clearTimeout(fin); but = null; p.classList.remove('libre'); etat(); };
+  const etat = () => {
+    const m = max(), x = but ?? p.scrollLeft; cde.hidden = m < 4; p.classList.toggle('glisse', m >= 4);
+    b[0].disabled = x < 4; b[1].disabled = x > m - 4;
+    const w = p.clientWidth / p.scrollWidth; j.style.width = `${w * 100}%`; j.style.transform = `translateX(${m > 0 ? (p.scrollLeft / m) * (1 / w - 1) * 100 : 0}%)`;
+  };
+  b.forEach((x) => x.addEventListener('click', () => {
+    const s = +x.dataset.va!, a = arrets(), ici = but ?? p.scrollLeft, large = p.clientWidth - debut() * 2;
+    /* Une page à la fois, en gardant entière la carte qui dépassait. */
+    const c = s > 0 ? a.filter((v) => v > ici + 4 && v <= ici + large + 4).pop() : a.find((v) => v >= ici - large - 4 && v < ici - 4);
+    va(c ?? (s > 0 ? max() : 0));
+  }));
+  p.addEventListener('scroll', etat, { passive: true });
+  p.addEventListener('scrollend', () => { if (but !== null && Math.abs(p.scrollLeft - but) < 3) pose(); });
+  /* Glisser à la souris */
+  let x0 = 0, s0 = 0, vx = 0, dx = 0, t = 0, tient = false, bouge = false;
+  p.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button || max() < 4 || (e.target as Element).closest('button')) return; tient = true; bouge = false; x0 = dx = e.clientX; s0 = p.scrollLeft; vx = 0; t = e.timeStamp; });
+  addEventListener('pointermove', (e) => {
+    if (!tient) return;
+    if (!bouge && Math.abs(e.clientX - x0) < 6) return;
+    if (!bouge) { bouge = true; clearTimeout(fin); but = null; p.classList.add('libre', 'tient'); }
+    const dt = Math.max(1, e.timeStamp - t); vx = vx * .6 + ((dx - e.clientX) / dt) * .4; dx = e.clientX; t = e.timeStamp; p.scrollLeft = s0 - (e.clientX - x0);
+  });
+  const lache = (e: PointerEvent) => {
+    if (!tient) return; tient = false; if (!bouge) return; p.classList.remove('tient'); setTimeout(() => (bouge = false));
+    const vise = p.scrollLeft + (e.timeStamp - t > 90 ? 0 : vx * 260); va(arrets().reduce((m, v) => (Math.abs(v - vise) < Math.abs(m - vise) ? v : m)));
+  };
+  addEventListener('pointerup', lache); addEventListener('pointercancel', lache);
+  p.addEventListener('click', (e) => { if (bouge) { e.preventDefault(); e.stopPropagation(); bouge = false; } }, true);
+  p.addEventListener('dragstart', (e) => e.preventDefault());
+  p.addEventListener('wheel', () => { if (but !== null) pose(); }, { passive: true }); p.addEventListener('touchstart', () => { if (but !== null) pose(); }, { passive: true });
+  new ResizeObserver(etat).observe(p); etat();
+}
+
+/** Avis : « Lire la suite » seulement si le texte est coupé ; le panneau s'ouvre sur l'avis choisi. */
 export function avis(root: HTMLElement) {
-  const p = $('[data-piste]', root)!, fl = $('[data-fleches]', root)!, b = $$<HTMLButtonElement>('[data-va]', root), doux = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const etat = () => { const max = p.scrollWidth - p.clientWidth; fl.hidden = max < 4; b[0].disabled = p.scrollLeft < 4; b[1].disabled = p.scrollLeft > max - 4; };
+  const p = $('[data-piste]', root)!;
   const coupe = () => $$('figure', p).forEach((f) => { const s = $('.suite', f); $('[data-lire-avis]', f)!.hidden = !s || s.scrollHeight <= s.clientHeight + 2; });
-  b.forEach((x) => x.addEventListener('click', () => p.scrollBy({ left: +x.dataset.va! * (p.clientWidth + 14), behavior: doux ? 'smooth' : 'auto' })));
-  p.addEventListener('scroll', etat, { passive: true }); new ResizeObserver(() => { etat(); coupe(); }).observe(p);
+  new ResizeObserver(coupe).observe(p);
   root.addEventListener('click', (e) => {
     const t = (e.target as Element).closest<HTMLElement>('[data-tous],[data-lire-avis]'); if (!t) return;
     const d = openDialog('tous-avis'), f = t.dataset.lireAvis && d && $(`[data-a="${t.dataset.lireAvis}"]`, d); if (f) { f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); }
   });
 }
-export function marques(b: HTMLElement) {
-  b.addEventListener('click', () => { const m = $('[data-mur]', b.parentElement!)!; m.classList.add('tout'); b.hidden = true; $('.plus a, .plus span', m)?.scrollIntoView({ block: 'nearest' }); say('Toutes les marques sont affichées'); });
-}
+export const marques = (b: HTMLElement) => b.addEventListener('click', () => openDialog('toutes-marques'));

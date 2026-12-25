@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 const sent = async (p: Page) => { await p.addInitScript(() => { (window as any).opened = []; window.open = ((u: string) => { (window as any).opened.push(u); return null; }) as any; }); };
 const lastMessage = (p: Page) => p.evaluate(() => { const u = (window as any).opened.at(-1) as string; return { url: u, text: new URL(u).searchParams.get('text') ?? '' }; });
 
@@ -192,16 +192,29 @@ test('vidéo seule : pas de bouton 3D, et retour aux photos si le fichier manque
 test('accueil : 3D ou vidéo au choix, partenaires et témoignages', async ({ page }) => {
   await page.goto('/'); const z = page.locator('[data-voir]'); await expect(z.locator('[data-rail="3d"]')).toBeVisible();
   await z.locator('label', { hasText: 'Vidéo' }).click(); await expect(z.locator('[data-rail="3d"]')).toBeHidden(); await expect(z.locator('[data-rail=video] a')).toHaveCount(4);
-  await expect(page.locator('.marques li')).toHaveCount(3); await expect(page.locator('.piste figure')).toHaveCount(2); await expect(page.locator('[data-fleches]')).toBeHidden(); await expect(page.locator('[data-tous]')).toHaveCount(0);
   await z.locator('[data-rail=video] a', { hasText: 'Rhea' }).click(); await expect(page).toHaveURL(/produit\/rhea\/#video/); await expect(page.locator('[data-film]')).toBeVisible();
 });
 
-test('beaucoup d’avis et de partenaires : flèches, avis entier, liste complète, marques repliées', async ({ page }) => {
-  await page.goto('/apercu-avis-partenaires/'); const x = () => page.locator('[data-piste]').evaluate((e) => e.scrollLeft);
-  await expect(page.getByRole('button', { name: 'Avis précédents' })).toBeDisabled(); await page.getByRole('button', { name: 'Avis suivants' }).click(); await expect.poll(x).toBeGreaterThan(400); await expect(page.getByRole('button', { name: 'Avis précédents' })).toBeEnabled();
-  await page.getByRole('button', { name: 'Lire la suite de l’avis de Exemple C' }).click(); await expect(page.locator('#tous-avis [data-a="4"]')).toBeInViewport(); await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Lire les 24 avis' }).click(); await expect(page.locator('#tous-avis figure')).toHaveCount(24); await page.keyboard.press('Escape');
-  await expect(page.locator('.mur li:visible')).toHaveCount(12); await page.getByRole('button', { name: 'Voir les 24 marques' }).click(); await expect(page.locator('.mur li:visible')).toHaveCount(21);
+test('rangées : flèches, glisser à la souris, avis entier, listes complètes', async ({ page }) => {
+  await page.goto('/'); const x = (l: Locator) => l.locator('[data-piste]').evaluate((e) => e.scrollLeft);
+  for (const r of ['[data-voir] [data-rail="3d"]', '[data-marques] .rangee', '[data-avis] .rangee']) {
+    const l = page.locator(r); await l.scrollIntoViewIfNeeded(); const [av, ap] = [l.locator('[data-va="-1"]'), l.locator('[data-va="1"]')];
+    await expect(av).toBeDisabled(); await ap.click(); await expect.poll(() => x(l)).toBeGreaterThan(400); await expect(av).toBeEnabled();
+    for (let i = 0; i < 6 && await ap.isEnabled(); i++) await ap.click(); await expect(ap).toBeDisabled();
+    await expect.poll(() => l.locator('[data-piste]').evaluate((e) => e.scrollWidth - e.clientWidth - e.scrollLeft)).toBeLessThan(4);
+    for (let i = 0; i < 8 && await av.isEnabled(); i++) await av.click(); await expect.poll(() => x(l)).toBeLessThan(4);
+  }
+  const m = page.locator('[data-marques] .rangee'); await m.scrollIntoViewIfNeeded(); const b = (await m.boundingBox())!, y = b.y + 80;
+  await page.mouse.move(b.x + 200, y); await page.mouse.down(); await page.mouse.move(b.x + 120, y, { steps: 4 }); await page.mouse.move(b.x - 20 + 40, y, { steps: 6 }); await page.mouse.up();
+  await expect.poll(() => x(m)).toBeGreaterThan(100); await expect(page).toHaveURL(/\/$/);
+  await page.getByRole('button', { name: 'Voir les 15 marques' }).click(); await expect(page.locator('.mur li:visible')).toHaveCount(15); await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Lire la suite de l’avis de Mohamed Njeh' }).click(); await expect(page.locator('#tous-avis [data-a="0"]')).toBeInViewport(); await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Lire les 14 avis' }).click(); await expect(page.locator('#tous-avis figure')).toHaveCount(14);
+});
+
+test('contenu fictif : toujours signalé, jamais compté dans la note', async ({ page }) => {
+  await page.goto('/'); await expect(page.locator('.lus figure')).toHaveCount(14); await expect(page.locator('.lus .ex')).toHaveCount(12); await expect(page.locator('.marques li')).toHaveCount(15); await expect(page.locator('.marques .ex')).toHaveCount(12);
+  await expect(page.locator('.note')).toContainText('Moyenne de 2 avis clients'); await expect(page.locator('.proto')).toHaveCount(0);
 });
 
 test('partenaire : ouvre les produits de la marque', async ({ page }) => {

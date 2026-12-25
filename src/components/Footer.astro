@@ -33,5 +33,6 @@ import Icon from './Icon.astro';
     <span>Office Square, Groupe Hammami</span>
     <a href={url('/a-propos/')}>À propos</a><a href={url('/mentions-legales/')}>Mentions légales</a><a href={url('/confidentialite/')}>Confidentialité</a>
     {config.social.map((s) => <a href={s.url} rel="noopener">{s.name}</a>)}
+    {config.maquette && <button type="button" data-demo aria-pressed="false">Prix d’exemple</button>}
   </div>
 </div></footer>

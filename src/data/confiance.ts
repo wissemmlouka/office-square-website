@@ -1,3 +1,4 @@
+import { config } from '../config';
 /** Partenaires et avis repris tels quels de la page d'accueil d'office-square.tn (relevé du 25/12/2026). Ne rien ajouter ici sans l'accord écrit de la personne ou de la marque. */
 export interface Partenaire {
   nom: string;
@@ -9,6 +10,8 @@ export interface Partenaire {
   photo?: string; alt?: string; pos?: string; fond?: string;
   /** Adresse à ouvrir. Sans elle, la recherche sur le nom du fabricant. */
   lien?: string;
+  /** Fictif, montré seulement dans la maquette et signalé « Exemple ». */
+  exemple?: boolean;
 }
 export interface Avis {
   nom: string; qui: string;
@@ -18,6 +21,8 @@ export interface Avis {
   texte: string[];
   /** Facultatif : produit concerné, date (AAAA-MM), portrait dans public/avis. */
   produit?: string; date?: string; portrait?: string;
+  /** Fictif, montré seulement dans la maquette et signalé « Exemple ». Ne compte pas dans la note moyenne. */
+  exemple?: boolean;
 }
 export const partenaires: Partenaire[] = [
   { nom: 'Diemme', logo: 'diemme.webp', l: 420, h: 72, taille: 25, photo: '4303', alt: 'Fauteuil Musa en cuir vert', fond: '#dfe3d6' },
@@ -34,3 +39,16 @@ export const temoignages: Avis[] = [
     texte: ['Collaborer avec Office Square a été une expérience fluide et inspirante.', 'Leur mobilier offre une réelle cohérence entre design et fonctionnalité.', 'Chaque pièce s’intègre parfaitement dans mon projet d’aménagement, avec une finition soignée et un sens du détail remarquable.'],
   },
 ];
+
+/** Contenu fictif, pour juger la mise en page avec beaucoup de marques et d'avis. Mettre à « false » pour n'afficher que le vrai. Jamais affiché hors maquette. */
+const EXEMPLES = true;
+const montrer = EXEMPLES && config.maquette;
+const photos: [string, string?][] = [['3850'], ['4252'], ['3872', '50% 80%'], ['4747'], ['3443'], ['3853', '50% 60%'], ['3336', '50% 80%'], ['4262'], ['3859', '50% 80%'], ['3865', '60% 80%'], ['3856'], ['4943', '50% 80%']];
+const phrases: [string, string[], number][] = [
+  ['Texte d’exemple : livraison faite le jour prévu, montage compris.', ['Un vrai client racontera ici son projet en deux ou trois phrases.'], 5],
+  ['Texte d’exemple : des sièges confortables, même en fin de journée.', ['Les avis courts gardent la même hauteur que les autres.'], 4],
+  ['Texte d’exemple : un avis plus long, pour un aménagement complet.', ['Certains clients écrivent beaucoup : le nombre de postes, les délais, les conseils reçus au showroom, puis le résultat une fois l’équipe installée.', 'La carte coupe alors le texte et propose de lire la suite, pour que la rangée reste régulière et agréable à parcourir.', 'Le texte complet s’ouvre dans un panneau, à la bonne place.'], 5],
+  ['Texte d’exemple : bon accueil et réponses claires.', ['Une seule phrase suffit parfois.'], 4.5],
+];
+export const partenairesAffiches: Partenaire[] = montrer ? [...partenaires, ...photos.map(([photo, pos], i) => ({ nom: `Marque ${i + 4}`, photo, pos, alt: '', exemple: true }))] : partenaires;
+export const avisAffiches: Avis[] = montrer ? [...temoignages, ...Array.from({ length: 12 }, (_, i) => { const [a, b, note] = phrases[i % phrases.length]; return { nom: `Client ${i + 3}`, qui: 'Avis fictif', note, texte: [a, ...b], exemple: true }; })] : temoignages;

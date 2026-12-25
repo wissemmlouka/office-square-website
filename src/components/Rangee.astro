@@ -1,0 +1,13 @@
+---
+/** Rangée que l'on parcourt avec les flèches, à la souris (glisser), au doigt, au pavé tactile ou au clavier. Les commandes se retirent si tout est visible. */
+import Icon from './Icon.astro';
+interface Props { nom: string; pas: string; class?: string; liste?: boolean; rail?: string; hidden?: boolean }
+const { nom, pas, class: cls, liste = false, rail, hidden = false } = Astro.props, T = liste ? 'ul' : 'div';
+---
+<div class="rangee" data-rangee data-rail={rail} hidden={hidden}>
+  <div class="cadre-r" data-piste tabindex="0" role="region" aria-label={nom}><T class:list={['piste', cls]}><slot /></T></div>
+  <div class="cde" data-cde hidden>
+    <span class="jauge" aria-hidden="true"><i data-jauge></i></span>
+    <div class="fleches"><button class="rond" type="button" data-va="-1" aria-label={`${pas} : précédents`}><Icon name="left" /></button><button class="rond" type="button" data-va="1" aria-label={`${pas} : suivants`}><Icon name="right" /></button></div>
+  </div>
+</div>

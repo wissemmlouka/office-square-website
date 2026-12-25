@@ -38,12 +38,6 @@ if (crumbs) ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList
   </head>
   <body data-page={page} data-base={base} data-maquette={config.maquette ? '1' : undefined} data-wa={config.whatsapp} data-mail={config.email} data-api={config.apiUrl || undefined}>
     <a class="skip" href="#contenu">Aller au contenu</a>
-    {config.maquette && (
-      <aside class="proto" aria-label="À propos de cette maquette"><div class="wrap">
-        <p>Maquette de proposition<span class="l">, réalisée hors de l’entreprise</span>. <a href={config.officialSite} rel="noopener">Site officiel</a></p>
-        <button type="button" data-demo aria-pressed="false">Prix d’exemple</button>
-      </div></aside>
-    )}
     <Header current={current} categories={categories} />
     <main id="contenu" tabindex="-1">
       {crumbs && <nav class="crumbs wrap" aria-label="Fil d’Ariane"><ol>{crumbs.map((c) => <li>{c.href ? <a href={url(c.href)}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>)}</ol></nav>}
