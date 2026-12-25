@@ -14,6 +14,9 @@
 - [ ] Dimensions des sièges, absentes de toutes les fiches.
 - [ ] MS-G01 et MS-T01-20, marqués indisponibles sur le site actuel.
 
+- [ ] Adresse du back-office, durée de conservation des demandes, et qui répond.
+- [ ] Modèles 3D : 33 produits, dessinés d'après photos. À comparer avec les produits réels, ou à remplacer par les fichiers des fabricants.
+
 ## Fiches à vérifier (incohérences du site actuel)
 
 | Référence | Constat |

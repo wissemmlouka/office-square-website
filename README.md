@@ -1,6 +1,8 @@
 # Boutique Office Square (proposition)
 
-Façade de boutique en ligne : 141 pages, sans serveur ni base de données. Le panier reste sur l'appareil du client et la commande part par WhatsApp ou par e-mail, depuis son propre compte.
+Façade de boutique en ligne : 141 pages statiques. Le panier reste sur l'appareil du client. La commande et le projet partent vers le back-office quand il est branché, ou par WhatsApp et e-mail.
+
+V1 : branche `main`, étiquette `V1`. V2 : branche `v2` (nouvelle interface, vue 3D de 33 produits, envoi au back-office).
 
 ## Ouvrir
 
@@ -10,7 +12,12 @@ Façade de boutique en ligne : 141 pages, sans serveur ni base de données. Le p
 
 ## En ligne
 
-Chaque envoi sur `main` publie la maquette sur https://wissemmlouka.github.io/office-square-website/ (`.github/workflows/publier.yml`, branche `gh-pages`). Elle garde le bandeau « Maquette » et demande aux moteurs de recherche de ne pas l'indexer.
+| Branche | Adresse |
+| --- | --- |
+| `main` (V1) | https://wissemmlouka.github.io/office-square-website/ |
+| `v2` | https://wissemmlouka.github.io/office-square-website/v2/ |
+
+Chaque envoi sur `v2` met à jour le dossier `v2/` de la branche `gh-pages`, sans toucher à la V1 (`.github/workflows/publier.yml`). Attention : le workflow de la V1, sur `main`, vide toute la branche `gh-pages`. Après un envoi sur `main`, relancer celui de `v2`. La maquette garde le bandeau « Maquette » et demande aux moteurs de recherche de ne pas l'indexer.
 
 ## Ce qui se change facilement
 
@@ -25,13 +32,34 @@ Chaque envoi sur `main` publie la maquette sur https://wissemmlouka.github.io/of
 
 Les anciennes adresses du site et leurs remplaçantes sont dans `docs/redirections.csv`.
 
+## Brancher le back-office
+
+1. Le back-office expose `POST /demandes` selon `docs/api/openapi.yaml` (exemples : `docs/api/exemple-*.json`).
+2. Construire le site avec `PUBLIC_API_URL=https://adresse-du-back-office`. Sur GitHub, c'est la variable de dépôt `PUBLIC_API_URL`.
+3. Le back-office autorise l'adresse du site en CORS.
+
+Pour essayer sans back-office : `npm run api:essai`, puis `PUBLIC_API_URL=http://localhost:4500/api npm run dev`. Ce récepteur vérifie la demande et l'affiche, sans rien garder.
+
+Le client voit « Demande reçue » seulement si le serveur a renvoyé une référence. En cas de panne, le panier reste et un nouvel essai ne crée pas de doublon. Sans adresse, la maquette montre la demande sans l'envoyer, et le site final garde seulement WhatsApp et e-mail.
+
+## Vue 3D
+
+Les modèles sont dans `public/3d/`, reliés aux références par `src/data/trois-d.ts`. Ils sont dessinés d'après les photos et les dimensions du catalogue avec `tools/3d/` (Blender en Python) : ce sont des modèles indicatifs. Le moteur 3D se charge seulement quand une vue approche de l'écran ou est ouverte.
+
+## Mettre en production
+
+- Remplir `docs/A-CONFIRMER.md`, puis construire avec `PUBLIC_MAQUETTE=false`, `PUBLIC_SITE_URL` et `PUBLIC_API_URL`.
+- Servir en HTTPS, avec compression, et un cache long pour `/img/`, `/3d/` et `/fonts/`.
+- En-têtes conseillés : `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
+- Poser les redirections de `docs/redirections.csv`.
+
 ## Vérifier
 
-`npm run check` (types), `npm test` (catalogue, recherche, prix, message), `npm run e2e` (parcours d'achat, toutes les pages à trois largeurs, accessibilité, ouverture sans serveur).
+`npm run check` (types), `npm test` (catalogue, recherche, prix, message), `npm run e2e` (parcours d'achat, envoi au back-office, vue 3D, toutes les pages à trois largeurs, accessibilité, ouverture sans serveur).
 
 ## À savoir
 
 - Aucun prix, délai, stock ou garantie n'est inventé. Le bouton « Prix d'exemple » montre 1 000 DT partout, marqué « exemple » : ces montants ne partent jamais dans un message.
-- Pas de paiement, de compte client ni de suivi de commande : il faudra un back-office.
+- Pas de paiement, de compte client ni de suivi de commande : ils viendront avec le back-office.
 - Photos et logo appartiennent à Office Square et à ses fournisseurs. Leur accord est nécessaire avant toute mise en ligne.
 - Images : `ORIGINALS=<dossier> node tools/images.mjs <id>` recadre et convertit une photo, sans retouche.
