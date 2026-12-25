@@ -180,7 +180,7 @@ label.chip:has(:focus-visible) { outline: 3px solid var(--petrol); outline-offse
 .v3d.drag .v3d-c { cursor: grabbing; }
 .astuce { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 16px 0 13px; border-radius: 99px; font-size: 15px; font-weight: 520; pointer-events: none; transition: opacity .3s; max-width: none; white-space: nowrap; }
 .v3d.vu ~ .astuce { opacity: 0; }
-.cotes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.cotes { z-index: 1; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .cotes path { stroke: var(--ink); stroke-width: 1.5; }
 .cotes rect { fill: var(--ink); }
 .cotes text { fill: #fff; font-size: 14px; font-weight: 560; text-anchor: middle; }

@@ -52,11 +52,16 @@ export function product(root: HTMLElement) {
   const cotes = () => {
     const svg = vue && $('.cotes', vue); if (!svg || !v) return;
     const dims = st.r.d ?? '', d = parseDims(dims), H = /H (\d+)/.exec(dims)?.[1], round = dims.startsWith('Ø'), { x0, x1, z0, z1, h } = v.boite, e = .09;
+    // Chaque trait va du côté le plus proche de l'œil, et la hauteur au coin le plus à gauche : les étiquettes ne se croisent pas en tournant.
+    const xm = (x0 + x1) / 2, zm = (z0 + z1) / 2, bas = (x: number, z: number) => v!.projette(x, 0, z)[1];
+    const z = bas(xm, z1) >= bas(xm, z0) ? z1 + e : z0 - e, x = bas(x1, zm) >= bas(x0, zm) ? x1 + e : x0 - e;
     const seg: [string, number[], number[]][] = [];
-    if (d) seg.push([`${round ? 'Ø ' : ''}${d[0]} cm`, [x0, 0, z1 + e], [x1, 0, z1 + e]]);
-    if (d && !round) seg.push([`${d[1]} cm`, [x1 + e, 0, z1], [x1 + e, 0, z0]]);
-    if (H) seg.push([`${H} cm`, [x0 - e, 0, z1], [x0 - e, h, z1]]);
-    svg.innerHTML = seg.map(([t, a, b]) => {
+    if (d) seg.push([`${round ? 'Ø ' : ''}${d[0]} cm`, [x0, 0, z], [x1, 0, z]]);
+    if (d && !round) seg.push([`${d[1]} cm`, [x, 0, z1], [x, 0, z0]]);
+    if (H) { const [cx, cz] = [[x0 - e, z0 - e], [x0 - e, z1 + e], [x1 + e, z0 - e], [x1 + e, z1 + e]].sort((m, n) => v!.projette(m[0], 0, m[1])[0] - v!.projette(n[0], 0, n[1])[0])[0]; seg.push([`${H} cm`, [cx, 0, cz], [cx, h, cz]]); }
+    // Un trait vu de bout ne se lit plus : il attend que l'on tourne.
+    const long = (m: number[], n: number[]) => { const p = v!.projette(m[0], m[1], m[2]), q = v!.projette(n[0], n[1], n[2]); return Math.hypot(p[0] - q[0], p[1] - q[1]) > 48; };
+    svg.innerHTML = seg.filter(([, m, n]) => long(m, n)).map(([t, a, b]) => {
       const [ax, ay] = v!.projette(a[0], a[1], a[2]), [bx, by] = v!.projette(b[0], b[1], b[2]), mx = (ax + bx) / 2, my = (ay + by) / 2, w = t.length * 7.6 + 18;
       return `<path d="M${ax} ${ay}L${bx} ${by}"/><circle cx="${ax}" cy="${ay}" r="3"/><circle cx="${bx}" cy="${by}" r="3"/><rect x="${mx - w / 2}" y="${my - 14}" width="${w}" height="28" rx="14"/><text x="${mx}" y="${my + 5}">${t}</text>`;
     }).join('');
