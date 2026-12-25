@@ -3,7 +3,7 @@ import { badges, compareBar, prices, wireShop } from './shop';
 import { mountCloison } from './cloison';
 import { listing } from './listing';
 import { product } from './product';
-import { composer, etude, recit, room, settings, voir } from './home';
+import { composer, etude, recit, room, settings, voir, avis, marques } from './home';
 import { cartPage, checkout, comparePage, finder, grids, guide, project } from './pages';
 
 document.documentElement.classList.add('js');
@@ -18,6 +18,8 @@ run('[data-composer]', (el) => void composer(el));
 run('[data-settings]', settings);
 run('[data-room]', room);
 run('[data-voir]', voir);
+run('[data-avis]', avis);
+run('[data-toutes]', marques);
 run('[data-guide]', guide);
 if (data.page === 'panier') run('[data-root]', cartPage);
 if (data.page === 'commande') run('[data-root]', checkout);

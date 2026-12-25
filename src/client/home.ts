@@ -137,3 +137,19 @@ export function voir(root: HTMLElement) {
   root.addEventListener('change', (e) => draw((e.target as HTMLInputElement).value));
   draw($<HTMLInputElement>('input:checked', root)!.value);
 }
+
+/** Avis : flèches seulement si la rangée déborde, « Lire la suite » seulement si le texte est coupé. */
+export function avis(root: HTMLElement) {
+  const p = $('[data-piste]', root)!, fl = $('[data-fleches]', root)!, b = $$<HTMLButtonElement>('[data-va]', root), doux = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const etat = () => { const max = p.scrollWidth - p.clientWidth; fl.hidden = max < 4; b[0].disabled = p.scrollLeft < 4; b[1].disabled = p.scrollLeft > max - 4; };
+  const coupe = () => $$('figure', p).forEach((f) => { const s = $('.suite', f); $('[data-lire-avis]', f)!.hidden = !s || s.scrollHeight <= s.clientHeight + 2; });
+  b.forEach((x) => x.addEventListener('click', () => p.scrollBy({ left: +x.dataset.va! * (p.clientWidth + 14), behavior: doux ? 'smooth' : 'auto' })));
+  p.addEventListener('scroll', etat, { passive: true }); new ResizeObserver(() => { etat(); coupe(); }).observe(p);
+  root.addEventListener('click', (e) => {
+    const t = (e.target as Element).closest<HTMLElement>('[data-tous],[data-lire-avis]'); if (!t) return;
+    const d = openDialog('tous-avis'), f = t.dataset.lireAvis && d && $(`[data-a="${t.dataset.lireAvis}"]`, d); if (f) { f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); }
+  });
+}
+export function marques(b: HTMLElement) {
+  b.addEventListener('click', () => { const m = $('[data-mur]', b.parentElement!)!; m.classList.add('tout'); b.hidden = true; $('.plus a, .plus span', m)?.scrollIntoView({ block: 'nearest' }); say('Toutes les marques sont affichées'); });
+}

@@ -46,7 +46,7 @@ Le client voit « Demande reçue » seulement si le serveur a renvoyé une réf�
 
 Un produit peut être montré en vidéo, en 3D, ou les deux : la fiche propose seulement ce qui existe. Pour une vidéo, déposer le `.mp4` (H.264) et son image d'ouverture dans `public/videos/`, puis ajouter sa ligne dans `src/data/videos.json`. `etapes` (moments cliquables et sous-titres) et `note` sont facultatifs. La vidéo de la cabine est le film du fabricant (cms.silen.com). Les trois autres sont des exemples montés à partir des photos et du modèle 3D.
 
-Partenaires et témoignages : `src/data/confiance.ts`, repris mot pour mot d'office-square.tn.
+Partenaires et témoignages : `src/data/confiance.ts`, repris mot pour mot d'office-square.tn. Les sections s'adaptent au nombre : `/apercu-avis-partenaires/` les montre avec 24 marques et 24 avis, dont des exemples fictifs (page de travail, retirée hors maquette).
 
 ## Vue 3D
 

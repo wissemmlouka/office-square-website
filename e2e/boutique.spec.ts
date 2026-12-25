@@ -192,8 +192,20 @@ test('vidéo seule : pas de bouton 3D, et retour aux photos si le fichier manque
 test('accueil : 3D ou vidéo au choix, partenaires et témoignages', async ({ page }) => {
   await page.goto('/'); const z = page.locator('[data-voir]'); await expect(z.locator('[data-rail="3d"]')).toBeVisible();
   await z.locator('label', { hasText: 'Vidéo' }).click(); await expect(z.locator('[data-rail="3d"]')).toBeHidden(); await expect(z.locator('[data-rail=video] a')).toHaveCount(4);
-  await expect(page.locator('.marques img')).toHaveCount(3); await expect(page.locator('.avis figure')).toHaveCount(2);
+  await expect(page.locator('.marques li')).toHaveCount(3); await expect(page.locator('.piste figure')).toHaveCount(2); await expect(page.locator('[data-fleches]')).toBeHidden(); await expect(page.locator('[data-tous]')).toHaveCount(0);
   await z.locator('[data-rail=video] a', { hasText: 'Rhea' }).click(); await expect(page).toHaveURL(/produit\/rhea\/#video/); await expect(page.locator('[data-film]')).toBeVisible();
+});
+
+test('beaucoup d’avis et de partenaires : flèches, avis entier, liste complète, marques repliées', async ({ page }) => {
+  await page.goto('/apercu-avis-partenaires/'); const x = () => page.locator('[data-piste]').evaluate((e) => e.scrollLeft);
+  await expect(page.getByRole('button', { name: 'Avis précédents' })).toBeDisabled(); await page.getByRole('button', { name: 'Avis suivants' }).click(); await expect.poll(x).toBeGreaterThan(400); await expect(page.getByRole('button', { name: 'Avis précédents' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Lire la suite de l’avis de Exemple C' }).click(); await expect(page.locator('#tous-avis [data-a="4"]')).toBeInViewport(); await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Lire les 24 avis' }).click(); await expect(page.locator('#tous-avis figure')).toHaveCount(24); await page.keyboard.press('Escape');
+  await expect(page.locator('.mur li:visible')).toHaveCount(12); await page.getByRole('button', { name: 'Voir les 24 marques' }).click(); await expect(page.locator('.mur li:visible')).toHaveCount(21);
+});
+
+test('partenaire : ouvre les produits de la marque', async ({ page }) => {
+  await page.goto('/'); await page.locator('.marques a').first().click(); await expect(page).toHaveURL(/q=Diemme/); await expect(page.locator('.card')).toHaveCount(9);
 });
 
 test('sans WebGL : les photos restent, pas de bouton 3D mort', async ({ page }) => {

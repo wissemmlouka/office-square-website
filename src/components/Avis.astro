@@ -1,0 +1,40 @@
+---
+/** Note moyenne sur photo, puis les avis dans une rangée qui défile dès qu'elle déborde. Tous les avis s'ouvrent dans un panneau. */
+import Img from './Img.astro';
+import Icon from './Icon.astro';
+import { base, url } from '../data/images';
+import { family } from '../data/catalogue';
+import type { Avis } from '../data/confiance';
+interface Props { liste: Avis[]; id?: string }
+const { liste, id = 'h-avis' } = Astro.props;
+const moyenne = liste.reduce((s, a) => s + a.note, 0) / liste.length;
+const fr = (n: number, d = 0) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: 1 });
+const sigle = (n: string) => n.split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
+const teinte = ['#a9c7c6', '#ecd3b4', '#c9d3b8', '#c3d2e2', '#e8c9c0'];
+const quand = (d: string) => new Date(`${d}-15`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+const carte = liste.map((a, i) => ({ ...a, i, sigle: sigle(a.nom), fond: teinte[i % teinte.length], f: a.produit ? family(a.produit) : undefined }));
+---
+<section class="block wrap" aria-labelledby={id} data-avis>
+  <div class="sh"><h2 id={id}>Témoignages clients</h2><div class="fleches" data-fleches hidden><button class="rond" type="button" data-va="-1" aria-label="Avis précédents"><Icon name="left" /></button><button class="rond" type="button" data-va="1" aria-label="Avis suivants"><Icon name="right" /></button></div></div>
+  <div class="avis">
+    <div class="note"><Img id="3874" alt="" sizes="(min-width:1000px) 32vw, 100vw" pos="50% 100%" />
+      <div><p class="moy"><b>{fr(moyenne, 1)}</b><span>sur 5</span></p><p class="etoiles" style={`--n:${moyenne}`} aria-hidden="true"></p><p>{liste.length > 1 ? `Moyenne de ${liste.length} avis clients` : '1 avis client'}</p>
+        {liste.length > 3 && <button class="btn verre" type="button" data-tous>Lire les {liste.length} avis</button>}</div>
+    </div>
+    <div class="piste" data-piste tabindex="0" role="region" aria-label="Avis clients">{carte.map((a) => <figure class:list={[a.texte.join(' ').length < 300 && 'court']}>
+      <p class="etoiles" style={`--n:${a.note}`} role="img" aria-label={`${fr(a.note)} sur 5`}></p>
+      <blockquote><p class="fort">{a.texte[0]}</p>{a.texte.length > 1 && <p class="suite">{a.texte.slice(1).join(' ')}</p>}</blockquote>
+      <button class="link" type="button" data-lire-avis={a.i} hidden>Lire la suite<span class="vh"> de l’avis de {a.nom}</span></button>
+      <figcaption>{a.portrait ? <img src={`${base}avis/${a.portrait}`} width="52" height="52" alt="" loading="lazy" /> : <i style={`background:${a.fond}`} aria-hidden="true">{a.sigle}</i>}<span><b>{a.nom}</b>{a.qui}</span></figcaption>
+    </figure>)}</div>
+  </div>
+  <dialog id="tous-avis" class="grand" aria-labelledby="ta-t">
+    <div class="dh"><h2 id="ta-t">{fr(moyenne, 1)} sur 5, {liste.length} avis</h2><button class="x" type="button" data-close aria-label="Fermer les avis"><Icon name="close" /></button></div>
+    <div class="liste">{carte.map((a) => <figure data-a={a.i} tabindex="-1">
+      <p class="etoiles" style={`--n:${a.note}`} role="img" aria-label={`${fr(a.note)} sur 5`}></p>
+      <blockquote>{a.texte.map((p) => <p>{p}</p>)}</blockquote>
+      <figcaption>{a.portrait ? <img src={`${base}avis/${a.portrait}`} width="52" height="52" alt="" loading="lazy" /> : <i style={`background:${a.fond}`} aria-hidden="true">{a.sigle}</i>}<span><b>{a.nom}</b>{a.qui}{a.date && `, ${quand(a.date)}`}</span></figcaption>
+      {a.f && <a class="link small" href={url(`/produit/${a.f.slug}/`)}>{a.f.name}</a>}
+    </figure>)}</div>
+  </dialog>
+</section>

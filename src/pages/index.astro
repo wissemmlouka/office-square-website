@@ -4,6 +4,8 @@ import Img from '../components/Img.astro';
 import Card from '../components/Card.astro';
 import Cloison from '../components/Cloison.astro';
 import Icon from '../components/Icon.astro';
+import Partenaires from '../components/Partenaires.astro';
+import Avis from '../components/Avis.astro';
 import { config } from '../config';
 import { families, family, inCategory } from '../data/catalogue';
 import { base, url } from '../data/images';
@@ -118,12 +120,7 @@ const store = { '@context': 'https://schema.org', '@type': 'FurnitureStore', nam
     </div>
   </section>
 
-  <section class="block wrap" aria-labelledby="h-part">
-    <div class="marques">
-      <div><h2 id="h-part">Nos partenaires</h2><p>Une sélection de marques européennes spécialisées dans le mobilier de bureau professionnel.</p></div>
-      <ul>{partenaires.map((p) => <li><img src={`${base}marques/${p.logo}`} width={p.l} height={p.h} alt={p.nom} loading="lazy" /></li>)}</ul>
-    </div>
-  </section>
+  <Partenaires liste={partenaires} />
 
   <section class="block wrap" aria-labelledby="h-salle" data-room>
     <div class="sh"><div><h2 id="h-salle">Une table à la taille de votre salle</h2><p>Donnez les mesures de la pièce. Le plan garde 90 cm entre la table et les murs.</p></div><a class="link" href={url('/tables-de-reunion/')}>Voir toutes les tables</a></div>
@@ -146,10 +143,7 @@ const store = { '@context': 'https://schema.org', '@type': 'FurnitureStore', nam
     </ol>
   </section>
 
-  <section class="block wrap" aria-labelledby="h-avis">
-    <div class="sh"><h2 id="h-avis">Témoignages clients</h2></div>
-    <div class="avis">{temoignages.map((t) => <figure><blockquote>{t.texte.map((p) => <p>{p}</p>)}</blockquote><figcaption><b>{t.nom}</b>{t.qui}</figcaption></figure>)}</div>
-  </section>
+  <Avis liste={temoignages} />
 
   <section class="block wrap" aria-label="Projets et showroom">
     <div class="duo">

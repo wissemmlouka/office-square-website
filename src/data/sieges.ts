@@ -160,7 +160,7 @@ export const travail: Family[] = [
     slug: 'hop', name: 'Hop', type: 'Siège de travail', cat: 'sieges', sub: 'travail',
     line: 'Dossier en résille, assise au choix.',
     text: 'Un siège de bureau polyvalent, avec un soutien lombaire réglable en hauteur et un mécanisme qui tient compte du poids de l’utilisateur. L’assise se choisit en quatre teintes.',
-    specs: [['Inclinaison', 'Mécanisme Minisyncron, 4 positions, tension selon le poids'], ['Accoudoirs', 'Fixes (1D)'], ['Soutien lombaire', 'Réglable en hauteur'], ['Dossier', 'Résille'], ['Assise', 'Mousse de polyuréthane haute densité'], ['Piètement', '5 branches en nylon noir, roulettes caoutchouc à frein']],
+    specs: [['Fabricant', 'Diemme'], ['Inclinaison', 'Mécanisme Minisyncron, 4 positions, tension selon le poids'], ['Accoudoirs', 'Fixes (1D)'], ['Soutien lombaire', 'Réglable en hauteur'], ['Dossier', 'Résille'], ['Assise', 'Mousse de polyuréthane haute densité'], ['Piètement', '5 branches en nylon noir, roulettes caoutchouc à frein']],
     facets: { tete: 'Sans', bras: 'Fixes', lomb: 'Réglable', struct: 'Noire', dossier: 'Maille' },
     refs: [{ ref: 'HOP', old: 'hop-2', colours: [c('Tourterelle', 'Beige', '#a5918a', 4362), c('Brun clair', 'Marron', '#a58c86', 4361), c('Gris beige', 'Beige', '#bda99c', 4367), c('Rose clair', 'Orange', '#c9794f', 4368)] }],
   },
@@ -324,7 +324,7 @@ export const direction: Family[] = [
     slug: 'velvet', name: 'Velvet', type: 'Fauteuil de direction', cat: 'sieges', sub: 'direction',
     line: 'Dessiné par Giorgio Topan.',
     text: 'Un dossier rigide et indéformable, souligné par un détail latéral qui peut recevoir une autre couleur. Velvet va du bureau de direction à la salle de réunion.',
-    specs: [['Design', 'Giorgio Topan'], ['Inclinaison', 'Mécanisme Syncron, plusieurs positions, réglage selon le poids'], ['Accoudoirs', 'Fixes, aluminium poli'], ['Dossier', 'Polyuréthane structurel rembourré']],
+    specs: [['Fabricant', 'Diemme'], ['Design', 'Giorgio Topan'], ['Inclinaison', 'Mécanisme Syncron, plusieurs positions, réglage selon le poids'], ['Accoudoirs', 'Fixes, aluminium poli'], ['Dossier', 'Polyuréthane structurel rembourré']],
     facets: {},
     refs: [
       { ref: 'VELVET High Back', old: 'velvet-high-back', opts: { Dossier: 'Haut' }, colours: [c('Chocolat', 'Marron', '#6f4c3e', 4247)], facets: { haut: 'Haut' } },
@@ -412,7 +412,7 @@ export const accueil: Family[] = [
     slug: 'match-1', name: 'Match 1', type: 'Chaise visiteur', cat: 'sieges', sub: 'reunion-accueil',
     line: 'Une coque nue, trois couleurs franches.',
     text: 'Match 1 est la plus simple de la famille : une coque en polypropylène sur quatre pieds métalliques. Elle s’entretient d’un coup d’éponge et se place partout. Elle est vendue sans accoudoirs, même si certaines photos la montrent avec.',
-    specs: [['Assise et dossier', 'Polypropylène'], ['Piètement', 'Métallique, 4 pieds']],
+    specs: [['Fabricant', 'Diemme'], ['Assise et dossier', 'Polypropylène'], ['Piètement', 'Métallique, 4 pieds']],
     facets: { pied: '4 pieds', accoudoirs: 'Sans' },
     refs: [{ ref: 'MATCH 1', old: 'match1', colours: [c('Marron clair', 'Marron', '#a08d7c', 4257, 4259, 4261), c('Vert', 'Vert', '#8fb79a', 4262, 4263, 4264, 4265), c('Bleu', 'Bleu', '#6e96b6', 4252, 4253)] }],
     kin: ['match-2', 'match-3'],
@@ -421,7 +421,7 @@ export const accueil: Family[] = [
     slug: 'match-2', name: 'Match 2', type: 'Chaise visiteur', cat: 'sieges', sub: 'reunion-accueil',
     line: 'Une luge souple, des accoudoirs courts.',
     text: 'Le piètement luge glisse sur le sol et donne un léger ressort à l’assise. À choisir en noir ou avec structure chromée.',
-    specs: [['Accoudoirs', 'Courts'], ['Piètement', 'Luge']],
+    specs: [['Fabricant', 'Diemme'], ['Accoudoirs', 'Courts'], ['Piètement', 'Luge']],
     facets: { pied: 'Luge', accoudoirs: 'Avec' },
     refs: [
       { ref: 'MATCH 2 (noir)', old: 'match-2-noir', opts: { Finition: 'Noire' }, colours: [c('Noir', 'Noir', '#26272b', 4282, 4284, 4285, 4286, 4287)], specs: [['Assise', 'Rembourrée']] },
@@ -433,7 +433,7 @@ export const accueil: Family[] = [
     slug: 'match-3', name: 'Match 3', type: 'Chaise visiteur', cat: 'sieges', sub: 'reunion-accueil',
     line: 'Assise et dossier rembourrés, dans la teinte.',
     text: 'La version confortable de Match : dossier et assise sont garnis de tissu, sur quatre pieds métalliques. Les accoudoirs existent en version courte ou fermée.',
-    specs: [['Assise et dossier', 'Polypropylène rembourré'], ['Piètement', 'Métallique, 4 pieds']],
+    specs: [['Fabricant', 'Diemme'], ['Assise et dossier', 'Polypropylène rembourré'], ['Piètement', 'Métallique, 4 pieds']],
     facets: { pied: '4 pieds', accoudoirs: 'Avec' },
     refs: [
       { ref: 'MATCH 3', old: 'match-3', opts: { Accoudoirs: 'Courts' }, colours: [c('Jean', 'Bleu', '#5b80a8', 4404), c('Marron clair', 'Marron', '#b9a78f', 4405), c('Vert', 'Vert', '#b9bba5', 4406)] },
@@ -445,7 +445,7 @@ export const accueil: Family[] = [
     slug: 'slim', name: 'Slim', type: 'Chaise visiteur', cat: 'sieges', sub: 'reunion-accueil', also: ['formation'],
     line: 'Un trait d’acier, presque rien d’autre.',
     text: 'Une silhouette très fine sur piètement luge. Nue, avec accoudoirs, ou avec tablette écritoire pour une salle de formation.',
-    specs: [['Piètement', 'Luge, structure chromée']],
+    specs: [['Fabricant', 'Diemme'], ['Piètement', 'Luge, structure chromée']],
     facets: { pied: 'Luge' },
     refs: [
       { ref: 'SLIM (sans accoudoirs)', old: 'slim-sans-accoudoirs', opts: { Version: 'Sans accoudoirs' }, colours: [c('Noir', 'Noir', '#26262a', 4289)], specs: [['Accoudoirs', 'Sans'], ['Finition', 'Noire']], facets: { accoudoirs: 'Sans' } },
