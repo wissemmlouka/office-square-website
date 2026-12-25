@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Img from '../components/Img.astro';
 import Card from '../components/Card.astro';
+import Cloison from '../components/Cloison.astro';
 import { config } from '../config';
 import { families, family, inCategory } from '../data/catalogue';
 import { base, url } from '../data/images';
@@ -29,22 +30,16 @@ const store = { '@context': 'https://schema.org', '@type': 'FurnitureStore', nam
         <a class="btn alt" href={url('/trouver-mon-siege/')}>Trouver mon siège</a>
       </div>
     </div>
-    <div class="cloison" role="group" aria-label="Le siège Rhea, dans l’espace et seul">
-      <div class="b">
-        <div class="facts">
-          <h2>Rhea</h2>
-          <ul>
-            <li><span>Accoudoirs</span>4D</li>
-            <li><span>Soutien lombaire</span>Réglable</li>
-            <li><span>Inclinaison</span>4 positions</li>
-          </ul>
-        </div>
-        <div class="pack"><Img id="3221" alt="Siège de travail Rhea, bleu-gris" sizes="(min-width:700px) 36vw, 260px" eager max={1000} /></div>
-      </div>
-      <div class="a"><Img id="3861" alt="Sièges Rhea dans un bureau partagé, devant des stores" sizes="(min-width:1500px) 1440px, 100vw" eager high pos="38% 60%" /></div>
-      <button class="bar" type="button" role="slider" aria-label="Cloison : glisser pour voir l’espace ou le produit" aria-valuemin="8" aria-valuemax="92" aria-valuenow="66"></button>
-      <a class="tag" href={url('/produit/rhea/')}>Voir le siège Rhea</a>
-    </div>
+    <Cloison slug="rhea" name="Le siège Rhea" sceneAlt="Sièges Rhea dans un bureau partagé, devant des stores" eager>
+      <h2>Rhea</h2>
+      <ul>
+        <li><span>Accoudoirs</span>4D</li>
+        <li><span>Soutien lombaire</span>Réglable</li>
+        <li><span>Inclinaison</span>4 positions</li>
+        <li><span>Appui-tête</span>Avec ou sans</li>
+      </ul>
+      <a class="btn" href={url('/produit/rhea/')}>Voir le siège Rhea</a>
+    </Cloison>
   </section>
 
   <section class="block wrap" aria-labelledby="h-plan">

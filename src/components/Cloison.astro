@@ -1,0 +1,30 @@
+---
+/**
+ * Avant / après : à gauche le produit seul, à droite le même produit en situation.
+ * Contenu facultatif (slot) : une fiche affichée à côté de l’image, jamais dessous.
+ * Si src/data/superpositions.ts connaît le produit, les deux vues se superposent exactement ; scene et pack sont alors ignorés.
+ */
+import '../styles/cloison.css';
+import Img from './Img.astro';
+import { cadrages, superpositions } from '../data/superpositions';
+interface Props { slug: string; name: string; scene?: string; sceneAlt: string; pack?: string; packAlt?: string; seul?: string; eager?: boolean }
+const { slug, name, scene, sceneAlt, pack, packAlt = '', seul = 'Le siège seul', eager = false } = Astro.props;
+const calque = superpositions[slug], photo = calque?.scene ?? scene!, fiche = Astro.slots.has('default');
+---
+<div class:list={['duel', { fiche }]} style={calque && `--ratio:${calque.ratio.toFixed(4)}`}>
+  <div class:list={['cloison', calque ? 'calque' : 'simple']} role="group" aria-label={`${name}, seul et en situation`}>
+    <div class="seul">
+      {calque
+        ? <div class="cadre">{calque.items.map((i) => <div class="pose" style={`left:${i.left}%;top:${i.top}%;width:${i.width}%`}><Img id={i.id} alt={i.alt} sizes="(min-width:1000px) 40vw, 90vw" eager={eager} max={1400} /></div>)}</div>
+        : <div class="pose"><Img id={pack!} alt={packAlt} sizes="(min-width:700px) 50vw, 100vw" eager={eager} max={1400} /></div>}
+    </div>
+    <div class="situ"><div class="cadre"><Img id={photo} alt={sceneAlt} sizes={`(min-width:1000px) ${fiche ? 70 : 100}vw, (min-width:700px) 100vw, 185vw`} eager={eager} pos={calque ? undefined : cadrages[photo] ?? '50% 75%'} /></div></div>
+    <span class="trait" aria-hidden="true"></span>
+    <button class="cote g" type="button" data-vers="100">{seul}</button>
+    <button class="cote d" type="button" data-vers="0">En situation</button>
+    <button class="bar" type="button" role="slider" aria-label={`Comparer : ${seul.toLowerCase()} ou en situation`} aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <span class="poignee"><svg viewBox="0 0 40 20" width="40" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fg" d="M13 4 7 10l6 6" /><path class="fd" d="m27 4 6 6-6 6" /></svg></span>
+    </button>
+  </div>
+  {fiche && <div class="facts"><slot /></div>}
+</div>

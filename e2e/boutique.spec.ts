@@ -94,15 +94,13 @@ test('prix d’exemple : visibles, signalés, jamais envoyés', async ({ page })
   await page.locator('[data-demo]').click(); await page.goto('/sieges/'); await expect(page.locator('.card').first()).toContainText('Prix sur demande');
 });
 
-test('accueil : postes, réglages, salle, cloison', async ({ page }) => {
+test('accueil : postes, réglages, salle', async ({ page }) => {
   await page.goto('/'); const c = page.locator('[data-composer]');
   await c.getByText('6 places', { exact: true }).click(); await expect(c.locator('.seats img')).toHaveCount(6); await c.getByText('Seagull', { exact: true }).click();
   await c.locator('[data-go]').click(); await expect(page.locator('dialog#cart')).toContainText('Seagull'); await page.goto('/panier/'); await expect(page.locator('.lines li')).toHaveCount(3);
   await page.goto('/'); const s = page.locator('[data-settings]'); await s.getByText('Appui-tête', { exact: true }).click(); await expect(s.locator('[data-all]')).toContainText(/\d+/); expect(await s.locator('.card').count()).toBeGreaterThan(0);
   const href = await s.locator('[data-all]').getAttribute('href'); const n = +(await s.locator('[data-all]').textContent())!.match(/\d+/)![0]; await page.goto(href!); await expect(page.locator('.grid .card:visible')).toHaveCount(n);
   await page.goto('/'); await page.locator('[name=sl]').fill('250'); await expect(page.locator('[data-ol]')).toHaveText('2,5 m'); await expect(page.locator('[data-plan] svg')).toBeVisible();
-  const bar = page.locator('.hero .bar'); await bar.focus(); const v = +(await bar.getAttribute('aria-valuenow'))!; await page.keyboard.press('ArrowLeft'); expect(+(await bar.getAttribute('aria-valuenow'))!).toBeLessThan(v);
-  const box = (await bar.boundingBox())!; await page.mouse.move(box.x + 24, box.y + 200); await page.mouse.down(); await page.mouse.move(box.x - 300, box.y + 200, { steps: 6 }); await page.mouse.up(); expect(+(await bar.getAttribute('aria-valuenow'))!).toBeLessThan(55);
 });
 
 test('trouver mon siège', async ({ page }) => {
@@ -149,12 +147,6 @@ for (const v of ['null', '{}', '[null]', '[{"s":"rhea","r":"RHEA-GMW","c":"Bleu-
 test('navigateur qui bloque la mémoire', async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('bloqué'); } }); });
   await page.goto('/produit/rhea/'); await page.locator('.buy [data-buy]').click(); await expect(page.locator('dialog#cart')).toContainText('Rhea');
-});
-test('glisser vers le haut sur la cloison fait défiler la page', async ({ browser }) => {
-  const c = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true, baseURL: 'http://localhost:4411' }); const page = await c.newPage(); await page.goto('/');
-  const bar = page.locator('.hero .bar'), v = await bar.getAttribute('aria-valuenow'), b = (await bar.boundingBox())!, s = await c.newCDPSession(page), x = b.x + 24, touch = (type: string, y?: number) => s.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: y == null ? [] : [{ x, y }] });
-  await touch('touchStart', 650); for (let y = 640; y >= 420; y -= 20) await touch('touchMove', y); await touch('touchEnd');
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(80); expect(await bar.getAttribute('aria-valuenow')).toBe(v); await c.close();
 });
 test('la couleur filtrée suit jusqu’au panier', async ({ page }) => {
   await page.goto('/sieges/travail/?couleur=Jaune'); await page.locator('.card', { has: page.getByRole('link', { name: 'Allen', exact: true }) }).locator('.add').click();

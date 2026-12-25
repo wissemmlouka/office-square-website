@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Img from '../../components/Img.astro';
 import Card from '../../components/Card.astro';
+import Cloison from '../../components/Cloison.astro';
 import Icon from '../../components/Icon.astro';
 import { config } from '../../config';
 import type { Family } from '../../data/types';
@@ -55,11 +56,7 @@ const crumbs = [{ name: 'Accueil', href: '/' }, ...(c ? [{ name: c.name, href: `
     </section>
     {scene && pack && (
       <section class="view2 wrap" aria-label={`${f.name} dans l’espace`}>
-        <div class="cloison">
-          <div class="b"><Img id={pack} alt={fullName(f)} sizes="60vw" max={1400} /></div>
-          <div class="a"><Img id={scene} alt={`Gamme ${f.name.split(',')[0]}, photo d’ambiance`} sizes="100vw" pos="50% 70%" /></div>
-          <button class="bar" type="button" role="slider" aria-label="Cloison : glisser pour voir l’espace ou le produit" aria-valuemin="8" aria-valuemax="92" aria-valuenow="66"></button>
-        </div>
+        <Cloison slug={f.slug} name={f.name} scene={scene} pack={pack} packAlt={fullName(f)} seul={isChair ? 'Le siège seul' : 'Le modèle seul'} sceneAlt={`Gamme ${f.name.split(',')[0]}, photo d’ambiance`} />
       </section>
     )}
     {kin.length > 2 && <section class="block wrap"><div class="sh"><h2>Ils vont ensemble</h2></div><div class="rail">{kin.map((x) => <Card f={x} />)}</div></section>}
