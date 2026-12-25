@@ -68,7 +68,7 @@ export function product(root: HTMLElement) {
   };
   const reglages = () => {
     const l = REGLAGES[st.r.m ?? ''] ?? [];
-    regl!.innerHTML = `${l.length ? `<div class="curs">${l.map(([k, t]) => `<label><span>${t}</span><input type="range" min="-100" max="100" step="5" value="${Math.round((v?.get(k) ?? 0) * 100)}" data-regle="${k}"></label>`).join('')}</div>` : ''}<p class="small mute">Modèle 3D indicatif, réalisé d’après les photos${st.r.d ? ' et les dimensions du catalogue' : ''}. ${l.length ? 'Les mouvements sont montrés pour l’exemple.' : 'Les objets de décor ne sont pas compris.'}</p>`;
+    regl!.innerHTML = `${l.length ? `<div class="curs">${l.map(([k, t]) => `<label><span>${t}</span><input type="range" min="${k === 'dossier' ? 0 : -100}" max="100" step="5" value="${Math.round((v?.get(k) ?? 0) * 100)}" data-regle="${k}"></label>`).join('')}</div>` : ''}<p class="small mute">Modèle 3D indicatif, réalisé d’après les photos${st.r.d ? ' et les dimensions du catalogue' : ''}. ${l.length ? 'Les mouvements sont montrés pour l’exemple.' : 'Les objets de décor ne sont pas compris.'}</p>`;
   };
   const draw3d = async () => {
     const p = place3d(st.r, st.c); if (!p || !vue) return;

@@ -156,7 +156,7 @@ export class Vue {
   tourne(deg: number, haut?: number) { const to = deg * Math.PI / 180, n = Math.round((this.az - to) / (2 * Math.PI)) * 2 * Math.PI + to; this.vz = this.vp = 0; const po = (haut ?? 11) * Math.PI / 180; if (this.still.matches) { this.az = n; this.po = po; } else this.aim = { az: n, po }; this.wake(); }
   zoome(k: number) { this.zt = clamp(this.zt * k, .55, 1.25); if (this.still.matches) this.zoom = this.zt; this.wake(); }
   private node(names: string[]) { const out: Object3D[] = []; this.g.traverse((n) => { if (names.includes(n.name.replace(/_\d+$/, ''))) out.push(n); }); return out; }
-  /** Règle le siège : hauteur, bras, manchettes, lombaires, dossier, tete ; v entre -1 et 1. */
+  /** Règle le siège : hauteur, bras, manchettes, lombaires, tete : v entre -1 et 1. dossier : de 0 (droit) à 1 (incliné vers l'arrière). */
   set(k: string, v: number, d = 650) {
     const from = this.val.get(k) ?? 0; this.val.set(k, v);
     const rest = (n: Object3D) => { let r = this.rest.get(n); if (!r) this.rest.set(n, r = { p: n.position.clone(), r: n.rotation.x, ry: n.rotation.y }); return r; };
@@ -165,7 +165,7 @@ export class Vue {
       bras: (x) => this.node(['bras-d', 'bras-g']).forEach((n) => { n.position.y = rest(n).p.y + x * .04; }),
       manchettes: (x) => this.node(['manchette-d', 'manchette-g']).forEach((n) => { const s = n.name.startsWith('manchette-d') ? 1 : -1; n.rotation.y = rest(n).ry - s * x * .38; n.position.x = rest(n).p.x - s * Math.abs(x) * .022; n.position.z = rest(n).p.z + x * .012; }),
       lombaires: (x) => this.node(['lombaires']).forEach((n) => { n.position.y = rest(n).p.y + x * .032; }),
-      dossier: (x) => { this.node(['dossier']).forEach((n) => { n.rotation.x = rest(n).r - x * .34; }); this.node(['assise']).forEach((n) => { n.rotation.x = rest(n).r - x * .07; }); },
+      dossier: (x) => { this.node(['dossier']).forEach((n) => { n.rotation.x = rest(n).r + x * .34; }); this.node(['assise']).forEach((n) => { n.rotation.x = rest(n).r + x * .07; }); },
       tete: (x) => this.node(['tete']).forEach((n) => { n.position.y = rest(n).p.y + x * .035; }),
     };
     const f = run[k]; if (!f) return;
