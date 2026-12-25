@@ -16,6 +16,8 @@
 
 - [ ] Adresse du back-office, durée de conservation des demandes, et qui répond.
 - [ ] Témoignages de Mohamed Njeh et Mohammed Chakroun, logos Diemme, About Office et Silen : repris d'office-square.tn, accord à confirmer.
+- [ ] Notes de 5 étoiles de ces deux témoignages : affichées sur office-square.tn, à confirmer avec les clients. La moyenne « 5,0 sur 5 » est calculée sur ces deux avis seulement.
+- [ ] Marque des produits Diemme et About Office : retrouvée en comparant avec les catalogues des fabricants, à vérifier par le showroom.
 - [ ] Vidéo de la cabine : film officiel de Silen, demander l'accord de Silen avant la mise en production.
 - [ ] Vidéos Rhea, K-108 et Ara : films d'exemple, à remplacer par de vraies vidéos tournées au showroom ou fournies par les fabricants.
 - [ ] Modèles 3D : 33 produits, dessinés d'après photos. À comparer avec les produits réels, ou à remplacer par les fichiers des fabricants.
