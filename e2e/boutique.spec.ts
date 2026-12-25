@@ -218,6 +218,14 @@ for (const width of [1280, 1920]) test(`accueil : toutes les sections ont la mê
   expect(l).toHaveLength(1); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 
+test('panier latéral : « Voir le panier » ouvre une page complète, avec ses styles', async ({ page }) => {
+  await page.goto('/produit/cabine-silen/'); await page.getByRole('button', { name: 'Ajouter au panier' }).first().click(); await expect(page.locator('#cart')).toBeVisible(); await page.goto('/commande/');
+  await page.locator('.cartl').click(); await page.getByRole('link', { name: 'Voir le panier' }).click(); await expect(page).toHaveURL(/\/panier\/$/);
+  await expect(page.locator('.lines .ln')).toHaveCount(1); await expect(page.locator('.head .logo')).toHaveJSProperty('clientHeight', await page.locator('.head .logo').evaluate((e) => Math.min(60, e.clientHeight)));
+  const f = await page.locator('link[rel=stylesheet], script[src]').evaluateAll((e) => e.map((x) => (x as HTMLLinkElement).href || (x as HTMLScriptElement).src));
+  for (const u of f) { expect(u).toMatch(/_astro\/\w+\.[\w-]{8}\.(css|js)$/); expect((await page.request.get(u)).status()).toBe(200); }
+});
+
 test('contenu fictif : toujours signalé, jamais compté dans la note', async ({ page }) => {
   await page.goto('/'); await expect(page.locator('.lus figure')).toHaveCount(14); await expect(page.locator('.lus .ex')).toHaveCount(12); await expect(page.locator('.marques li')).toHaveCount(15); await expect(page.locator('.marques .ex')).toHaveCount(12);
   await expect(page.locator('.note')).toContainText('Moyenne de 2 avis clients'); await expect(page.locator('.proto')).toHaveCount(0);

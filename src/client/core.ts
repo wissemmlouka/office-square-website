@@ -8,8 +8,8 @@ export const fam = (s: string) => families.find((f) => f.s === s);
 export const refOf = (f: CFamily, r?: string | null) => f.r.find((x) => x.r === r) ?? f.r[0];
 
 const offline = location.protocol === 'file:';
-const script = [...document.scripts].find((s) => /\/app\.js$/.test(s.src));
-export const base = script ? script.src.replace(/app\.js$/, '') : '/';
+const script = [...document.scripts].find((s) => /\/_astro\/app\.[^/]+$/.test(s.src));
+export const base = script ? script.src.replace(/_astro\/[^/]+$/, '') : '/';
 /** Adresse d'une page, valable en ligne comme en ouvrant les fichiers directement. */
 export const page = (path: string, q = '') => base + path.replace(/^\//, '') + (offline ? 'index.html' : '') + q;
 export const productUrl = (f: CFamily, r?: CRef, c?: CColour) => {

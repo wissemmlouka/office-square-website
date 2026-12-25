@@ -1,8 +1,8 @@
-/** Vues 3D : le moteur (public/3d.js) n'est chargé que lorsqu'une vue est demandée. Sans WebGL, les photos restent en place. */
+/** Vues 3D : le moteur (public/_astro/3d.*.js) n'est chargé que lorsqu'une vue est demandée. Sans WebGL, les photos restent en place. */
 import type { Vue } from './3d/vue';
 import type { Reglages } from './3d/index';
 import type { CColour, CRef } from '../lib/logic';
-import { base } from './core';
+import { base, data } from './core';
 
 type W = Window & { OS3DVue?: (el: HTMLElement, o: Reglages) => Vue; OS3DB?: (id: string, glb: string, ombre: string) => void; OS3D?: (id: string) => Promise<ArrayBuffer>; OS3DS?: Record<string, string> };
 const w = window as W;
@@ -15,7 +15,7 @@ if (location.protocol === 'file:') {
   w.OS3D = async (id) => { if (!got.has(id)) await script(`${base}3d/${id}.js`); return got.get(id)!.slice(0); };
 }
 let engine: Promise<void> | null = null;
-const load = () => (engine ??= script(`${base}3d.js`).catch((e) => { engine = null; throw e; }));
+const load = () => (engine ??= script(base + data.moteur).catch((e) => { engine = null; throw e; }));
 export const webgl = (() => { let ok: boolean | undefined; return () => { if (ok === undefined) { try { const c = document.createElement('canvas'); const g = c.getContext('webgl2'); ok = !!g; g?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { ok = false; } } return ok; }; })();
 
 /** Ouvre une vue 3D dans « el ». Renvoie null quand l'appareil ne sait pas l'afficher. */

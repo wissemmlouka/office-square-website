@@ -1,4 +1,5 @@
 ---
+import fs from 'node:fs';
 import '../styles/site.css';
 import { config } from '../config';
 import { base, url } from '../data/images';
@@ -11,6 +12,8 @@ interface Props { title: string; description: string; page: string; current?: st
 const { title, description, page, current, image, jsonld = [], noindex = false, crumbs } = Astro.props;
 const canonical = new URL(Astro.url.pathname, config.site).href;
 const full = title.includes('Office Square') ? title : `${title} | Office Square`;
+/* Scripts nommés d'après leur contenu par tools/bundle.mjs. */
+const scripts = fs.readdirSync('public/_astro'), js = (n: string) => url(`/_astro/${scripts.find((f) => f.startsWith(`${n}.`))}`);
 const ld: object[] = [...jsonld];
 if (crumbs) ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, ...(c.href ? { item: new URL(url(c.href), config.site).href } : {}) })) });
 ---
@@ -31,12 +34,12 @@ if (crumbs) ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
     <link rel="preload" href={url('/fonts/instrument-sans.woff2')} as="font" type="font/woff2" crossorigin />
-    <script is:inline defer src={url('/data.js')}></script>
-    <script is:inline defer src={url('/app.js')}></script>
+    <script is:inline defer src={js('data')}></script>
+    <script is:inline defer src={js('app')}></script>
     {ld.map((o) => <script is:inline type="application/ld+json" set:html={JSON.stringify(o).replace(/</g, '\\u003c')} />)}
     <script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: `${base}*` }, { not: { href_matches: '*.csv' } }] }, eagerness: 'moderate' }] })} />
   </head>
-  <body data-page={page} data-base={base} data-maquette={config.maquette ? '1' : undefined} data-wa={config.whatsapp} data-mail={config.email} data-api={config.apiUrl || undefined}>
+  <body data-page={page} data-base={base} data-moteur={js('3d').slice(base.length)} data-maquette={config.maquette ? '1' : undefined} data-wa={config.whatsapp} data-mail={config.email} data-api={config.apiUrl || undefined}>
     <a class="skip" href="#contenu">Aller au contenu</a>
     <Header current={current} categories={categories} />
     <main id="contenu" tabindex="-1">

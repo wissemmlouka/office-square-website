@@ -5,7 +5,5 @@ dist-hors-ligne/
 test-results/
 playwright-report/
 .env
-public/app.js
-public/data.js
-public/3d.js
 __pycache__/
+public/_astro/

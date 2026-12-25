@@ -49,14 +49,20 @@ jobs:
           ref: gh-pages
           path: pages
 
+      # Les pages restent dix minutes en mémoire chez le visiteur et demandent alors les styles et scripts
+      # de la version précédente : on garde donc les anciens fichiers de _astro (noms uniques, jamais écrasés).
       - name: Publier
         run: |
+          mkdir -p anciens
+          if [ "$GITHUB_REF_NAME" = v2 ]; then DEST=pages/v2; else DEST=pages; fi
+          for f in _astro app.js data.js 3d.js; do if [ -e "$DEST/$f" ]; then cp -r "$DEST/$f" anciens/; fi; done
           if [ "$GITHUB_REF_NAME" = v2 ]; then
-            rm -rf pages/v2 && mkdir -p pages/v2 && cp -r dist/. pages/v2/
+            rm -rf pages/v2 && mkdir -p pages/v2
           else
             find pages -mindepth 1 -maxdepth 1 ! -name .git ! -name v2 -exec rm -rf {} +
-            cp -r dist/. pages/
           fi
+          cp -r anciens/. "$DEST/"
+          cp -r dist/. "$DEST/"
           touch pages/.nojekyll
           cd pages
           git add -A
