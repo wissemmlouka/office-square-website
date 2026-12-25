@@ -48,7 +48,7 @@ const store = { '@context': 'https://schema.org', '@type': 'FurnitureStore', nam
   </section>
 
   <section class="block wrap" aria-labelledby="h-plan">
-    <div class="sh"><div><h2 id="h-plan">Chaque pièce du bureau</h2><p>{total} références, rangées par usage. Les dimensions et les réglages sont dès la liste.</p></div></div>
+    <div class="sh"><div><h2 id="h-plan">Chaque pièce du bureau</h2><p>{total} références, rangées par usage.</p></div></div>
     <div class="plan">{rooms.map((r, i) => <a class="room" href={url(r.h)}><Img id={r.i} alt={r.a} pos={r.pos} sizes={i < 2 ? '(min-width:700px) 58vw, 100vw' : '(min-width:700px) 40vw, 50vw'} /><b>{r.t}<span>{r.n}</span></b></a>)}</div>
   </section>
 
@@ -59,7 +59,7 @@ const store = { '@context': 'https://schema.org', '@type': 'FurnitureStore', nam
   </section>
 
   <section class="block wrap" aria-labelledby="h-compo" data-composer>
-    <div class="sh"><div><h2 id="h-compo">Combien de postes à équiper ?</h2><p>Le plateau, les sièges et les caissons se comptent tout seuls.</p></div></div>
+    <div class="sh"><div><h2 id="h-compo">Combien de postes à équiper ?</h2><p>Choisissez le nombre de places et le siège, le compte est fait pour vous.</p></div></div>
     <div class="compo">
       <div class="vue">
         <div data-desk><Img id="4108" alt="Bureau partagé 4 places" sizes="(min-width:1000px) 56vw, 100vw" max={1000} /></div>
@@ -88,7 +88,7 @@ const store = { '@context': 'https://schema.org', '@type': 'FurnitureStore', nam
   </section>
 
   <section class="block wrap" aria-labelledby="h-salle" data-room>
-    <div class="sh"><div><h2 id="h-salle">Une table à la taille de votre salle</h2><p>Donnez les mesures de la pièce. Le plan garde 90 cm de passage autour de la table.</p></div><a class="link" href={url('/tables-de-reunion/')}>Voir toutes les tables</a></div>
+    <div class="sh"><div><h2 id="h-salle">Une table à la taille de votre salle</h2><p>Donnez les mesures de la pièce. Le plan garde 90 cm entre la table et les murs.</p></div><a class="link" href={url('/tables-de-reunion/')}>Voir toutes les tables</a></div>
     <div class="salle">
       <div class="ctl">
         <label class="range"><span>Longueur de la salle</span><output data-ol>6,0 m</output><input type="range" name="sl" min="250" max="800" step="10" value="600" /></label>

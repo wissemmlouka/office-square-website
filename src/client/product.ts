@@ -42,9 +42,9 @@ export function product(root: HTMLElement) {
   sync();
   $$('[data-buy]', root).forEach((b) => b.addEventListener('click', () => addAndShow(f.s, st.r.r, st.c?.n ?? '', qty.get())));
   thumbs.addEventListener('click', (e) => { const b = (e.target as Element).closest('button'); if (b) show($$('button', thumbs).indexOf(b)); });
-  let x0 = 0;
-  stage.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
-  stage.addEventListener('touchend', (e) => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 45) { const n = imgs().length; show((cur + (d < 0 ? 1 : n - 1)) % n); } }, { passive: true });
+  let x0 = 0, y0 = 0;
+  stage.addEventListener('touchstart', (e) => { x0 = e.touches.length > 1 ? NaN : e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  stage.addEventListener('touchend', (e) => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 45 && Math.abs(d) > 1.5 * Math.abs(e.changedTouches[0].clientY - y0)) { const n = imgs().length; show((cur + (d < 0 ? 1 : n - 1)) % n); } }, { passive: true });
   stage.addEventListener('click', (e) => { if (!(e.target as Element).closest('.zoom')) return; $('#zoom .zs')!.innerHTML = pic(imgs()[cur], label(), '100vw', { eager: true }); openDialog('zoom'); });
   const bar = $('.sbar', root)!;
   new IntersectionObserver(([e]) => bar.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0)).observe($('.buy [data-buy]', root)!);

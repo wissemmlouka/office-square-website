@@ -20,7 +20,7 @@ export const refSpecs = (f: Family, r: Ref) => {
   const own = new Map(r.specs ?? []);
   const base = (f.specs ?? []).map(([k, v]) => [k, own.has(k) ? own.get(k)! : v] as [string, string]);
   const extra = (r.specs ?? []).filter(([k]) => !base.some(([b]) => b === k));
-  return [...extra, ...base];
+  return [...extra, ...base].filter(([, v]) => v !== '');
 };
 export const refFacets = (f: Family, r: Ref) => ({ ...f.facets, ...r.facets, couleur: [...new Set((r.colours ?? []).map((c) => c.group))] });
 export const listName = (f: Family) => (f.cat === 'sieges' || f.cat === 'lounge' ? f.name : f.name);

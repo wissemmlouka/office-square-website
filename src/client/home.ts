@@ -45,7 +45,7 @@ export function room(root: HTMLElement) {
     const L = +inL.value, W = +inW.value, fit = tablesFor(tables, L, W, P), t = fit[0];
     $('[data-ol]', root)!.textContent = m(L); $('[data-ow]', root)!.textContent = m(W);
     const a = Math.max(L, W), b = Math.min(L, W), wall = 14, pad = 60;
-    let s = `<rect x="${-wall / 2}" y="${-wall / 2}" width="${a + wall}" height="${b + wall}" fill="#fff" stroke="#010005" stroke-width="${wall}"/><path d="M${a - 130} ${b + 0}h90" stroke="#fff" stroke-width="${wall + 4}"/>`;
+    let s = `<rect x="${-wall / 2}" y="${-wall / 2}" width="${a + wall}" height="${b + wall}" fill="#fff" stroke="#010005" stroke-width="${wall}"/><path d="M${a - 130} ${b + wall / 2}h90" stroke="#fff" stroke-width="${wall + 4}"/>`;
     if (t) {
       const x = (a - t.L) / 2, y = (b - t.W) / 2, seat = (cx: number, cy: number) => `<rect x="${cx - 22}" y="${cy - 22}" width="44" height="44" fill="#a9c7c6"/>`;
       if (t.L <= 120) s += seat(a / 2, y - 28) + seat(a / 2, y + t.W + 28) + seat(x - 28, b / 2) + seat(x + t.L + 28, b / 2);
@@ -54,9 +54,9 @@ export function room(root: HTMLElement) {
       s += `<text x="${a / 2}" y="${b / 2 + 10}" text-anchor="middle" font-size="${Math.min(30, t.L / 5)}" font-weight="600" fill="#fff">${t.L} × ${t.W}</text>`;
     }
     svg.innerHTML = `<svg viewBox="${-pad} ${-pad} ${a + pad * 2} ${b + pad * 2}" role="img" aria-label="Plan de la salle, ${m(a)} sur ${m(b)}${t ? `, avec une table de ${t.L} sur ${t.W} cm` : ''}" style="font-family:inherit">${s}</svg>`;
-    if (!t) { out.innerHTML = '<p>Avec 90 cm de passage, aucune table du catalogue ne tient dans cette salle.</p>'; return; }
+    if (!t) { out.innerHTML = '<p>Avec 90 cm entre la table et les murs, aucune table du catalogue ne tient dans cette salle.</p>'; return; }
     const f = fam(t.s)!, r = refOf(f, t.r), others = new Set(fit.filter((x) => x.s !== t.s).map((x) => x.s)).size;
-    out.innerHTML = `<a class="found" href="${productUrl(f, r)}">${pic(r.i[0], '', '104px', { max: 480 })}<span><b>${esc(f.n)}</b><span class="small mute">${esc(r.d!)}</span></span></a>${others ? `<p class="small mute">${others} autre${others > 1 ? 's' : ''} table${others > 1 ? 's' : ''} tien${others > 1 ? 'nent' : 't'} aussi dans cette salle.</p>` : ''}`;
+    out.innerHTML = `<a class="found" href="${productUrl(f, r)}">${pic(r.i[0], '', '104px', { max: 480 })}<span><b>${esc(f.n)}</b><span class="small mute">${esc(r.d!)}</span></span></a>${others ? `<p class="small mute" style="margin-top:12px">${others} autre${others > 1 ? 's' : ''} table${others > 1 ? 's' : ''} tien${others > 1 ? 'nent' : 't'} aussi dans cette salle.</p>` : ''}`;
   };
   root.addEventListener('input', draw); draw();
 }

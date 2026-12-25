@@ -14,5 +14,5 @@ export function cardHtml(f: CFamily, o: { r?: CRef; c?: CColour; sizes?: string;
 <div class="in"><h3><a href="${productUrl(f, r, o.c)}">${esc(f.n)}</a></h3><p class="ty">${esc(LISTED.has(f.c) ? f.l.replace(/\.$/, '') : r.d ?? f.t)}</p>
 ${cols.size ? `<p class="sw">${[...cols.values()].slice(0, 5).map((h) => `<span class="dot" style="background:${h}"></span>`).join('')}<span>${cols.size > 1 ? `${cols.size} coloris` : esc([...cols.keys()][0])}</span></p>` : ''}
 ${o.why ? `<p class="why">${esc(o.why)}</p>` : ''}
-<div class="ft"><span data-price="${f.s}">${familyPrice(f)}</span><button class="add" type="button" data-add="${f.s}" data-r="${esc(r.r)}" aria-label="Ajouter ${esc(f.n)} au panier">${icon('plus')}</button></div></div></article>`;
+<div class="ft"><span data-price="${f.s}">${familyPrice(f)}</span><button class="add" type="button" data-add="${f.s}" data-r="${esc(r.r)}" data-c="${esc(o.c?.n ?? '')}" aria-label="Ajouter ${esc(f.n)} au panier">${icon('plus')}</button></div></div></article>`;
 }

@@ -21,7 +21,7 @@ const crumbs = [{ name: 'Accueil', href: '/' }, ...(sub ? [{ name: c.name, href:
       <h1>{name}</h1>
       <p class="lead">{sub?.intro ?? c.intro}</p>
       {c.subs.length > 0 && <nav class="chips" aria-label={`Rubriques ${c.name}`}><a class="chip" href={url(`/${c.slug}/`)} aria-current={!sub ? 'page' : undefined}>Tout</a>{c.subs.map((s) => <a class="chip" href={url(`/${c.slug}/${s.slug}/`)} aria-current={sub?.slug === s.slug ? 'page' : undefined}>{s.name}</a>)}</nav>}
-      {c.cat === 'sieges' && (!sub || sub.slug === 'travail') && <a class="link" href={url('/trouver-mon-siege/')}>Pas sûr ? Répondez à cinq questions</a>}
+      {c.cat === 'sieges' && (!sub || sub.slug === 'travail') && <a class="link" href={url('/trouver-mon-siege/')}>Pas sûr ? Répondez à quelques questions</a>}
     </div>
     <div class="shop">
       <div class="filters" role="group" aria-label="Filtres">

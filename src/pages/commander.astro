@@ -8,12 +8,23 @@ const q = [
   ['Faut-il créer un compte ?', 'Non. Votre panier est gardé sur votre appareil.'],
   ['Où livrez-vous ?', 'Indiquez votre gouvernorat et votre ville dans la commande. Le délai et les frais sont confirmés par un conseiller. Le retrait au showroom est aussi possible.'],
   ['Puis-je commander pour une entreprise ?', 'Oui. Choisissez « Une entreprise » et ajoutez le matricule fiscal si vous l’avez sous la main : il servira au devis et à la facture.'],
-  ['Montage, garantie, retour ?', 'Informations à venir. En attendant, posez la question à un conseiller avant de valider.'],
+  ['Montage, garantie, retour ?', 'Un conseiller vous précise les conditions pour vos produits avant que vous validiez.'],
 ];
 ---
 <Base title="Commande et livraison" description="Comment commander chez Office Square, sans compte, par WhatsApp ou e-mail." page="aide" crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Commande et livraison' }]} jsonld={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: q.map(([a, b]) => ({ '@type': 'Question', name: a, acceptedAnswer: { '@type': 'Answer', text: b } })) }]}>
-  <div class="wrap"><div class="lh"><h1>Commande et livraison</h1></div>
-    <div class="prose">{q.map(([a, b]) => <><h2 style="font-size:24px;margin-top:10px">{a}</h2><p>{b}</p></>)}
-      <p style="display:flex;flex-wrap:wrap;gap:12px;margin-top:20px"><a class="btn" href={url('/panier/')}>Voir mon panier</a><a class="btn alt" href={`tel:${config.phone}`}>{config.phoneDisplay}</a></p></div>
+  <div class="wrap">
+    <div class="lh"><h1>Commande et livraison</h1></div>
+    <ol class="steps">
+      <li><h2>Composez votre panier</h2><p>Modèle, version, coloris, quantité. Une note par article si besoin.</p></li>
+      <li><h2>Envoyez-le</h2><p>Le message est prêt : il part de votre WhatsApp ou de votre messagerie.</p></li>
+      <li><h2>Validez avec un conseiller</h2><p>Prix, disponibilité, livraison. Rien n’est engagé avant.</p></li>
+    </ol>
+    <div class="guide" style="margin-top:56px">
+      <div class="prose">{q.map(([a, b]) => <><h2 style="font-size:24px;margin-top:10px">{a}</h2><p>{b}</p></>)}</div>
+      <aside class="sum" aria-label="Nous joindre"><h2>Une question ?</h2><p>{config.hours.map((h) => `${h.days}, ${h.open}`).join('. ')}.</p>
+        <a class="btn full" href={`https://wa.me/${config.whatsapp}?text=${encodeURIComponent('Bonjour, j’ai une question sur une commande.')}`} rel="noopener">Écrire sur WhatsApp</a>
+        <a class="btn alt full" href={`tel:${config.phone}`}>{config.phoneDisplay}</a>
+        <a class="link" href={url('/panier/')}>Voir mon panier</a></aside>
+    </div>
   </div>
 </Base>

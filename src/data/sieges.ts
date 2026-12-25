@@ -11,7 +11,7 @@ const HD50: [string, string] = ['Assise', 'Mousse moulée haute densité (50)'];
 export const travail: Family[] = [
   {
     slug: 'rhea', name: 'Rhea', type: 'Siège de travail', cat: 'sieges', sub: 'travail',
-    line: 'Tout se règle : dos, bras, tête.',
+    line: 'Lombaires, accoudoirs, inclinaison : tout se règle.',
     text: 'Rhea réunit les réglages utiles à une journée entière assise : soutien lombaire, accoudoirs dans toutes les directions et dossier qui suit vos mouvements. Son tissu bleu-gris et sa structure claire allègent un open space.',
     specs: [AUTO4, ['Accoudoirs', '4D, manchettes en polyuréthane'], ['Soutien lombaire', 'Réglable'], PA, ['Assise', 'Mousse moulée, densité 50'], ['Vérin à gaz', 'Classe 3, noir']],
     facets: { bras: '4D', lomb: 'Réglable', struct: 'Claire', dossier: 'Maille' },
@@ -19,7 +19,7 @@ export const travail: Family[] = [
       { ref: 'RHEA-GMW', old: 'rhea-gmw', opts: { Dossier: 'Sans appui-tête' }, colours: [c('Bleu-gris', 'Bleu', '#9fb9bb', 3221, 3224, 3226, 3223, 3225, 3865)], facets: { tete: 'Sans' } },
       { ref: 'RHEA-GHW', old: 'rhea-ghw', opts: { Dossier: 'Avec appui-tête' }, colours: [c('Bleu-gris', 'Bleu', '#9fb9bb', 3863, 3861, 3864)], specs: [['Appui-tête', 'Réglable']], facets: { tete: 'Avec' } },
     ],
-    scenes: n('h-rhea', 3861, 3864),
+    scenes: n(3861, 'h-rhea', 3864),
   },
   {
     slug: 'arno', name: 'Arno', type: 'Siège de travail', cat: 'sieges', sub: 'travail',
@@ -37,7 +37,7 @@ export const travail: Family[] = [
   {
     slug: 'star-ergonomique', name: 'Star Ergo', type: 'Siège de travail', cat: 'sieges', sub: 'travail',
     line: 'Dossier et assise en maille, pour les longues journées.',
-    text: 'Le siège le plus réglable du catalogue : lombaires, tête, profondeur, tension et cinq positions de dossier. L’assise peut aussi basculer légèrement vers l’avant quand vous écrivez.',
+    text: 'Lombaires, tête, profondeur, tension : tout se règle, et le dossier se bloque dans cinq positions. L’assise peut aussi basculer légèrement vers l’avant quand vous écrivez.',
     specs: [['Inclinaison', 'Mécanisme synchrone, tension réglable, 5 positions de blocage'], ['Bascule avant de l’assise', '3°'], ['Profondeur d’assise', 'Coulissante sur 50 mm'], ['Accoudoirs', '4D'], ['Appui-tête', 'Réglable'], ['Soutien lombaire', 'Réglable'], ['Dossier et assise', 'Maille respirante'], ['Piètement', 'Aluminium, roulettes nylon 60 mm'], ['Vérin à gaz', 'Classe 3, chromé']],
     facets: { tete: 'Avec', bras: '4D', lomb: 'Réglable', dossier: 'Maille', coulisse: 'Oui' },
     refs: [
@@ -100,7 +100,7 @@ export const travail: Family[] = [
     refs: [
       { ref: 'TULIP-HB', old: 'tulip-hb', opts: { Dossier: 'Avec appui-tête', Structure: 'Noire' }, colours: [c('Gris foncé', 'Gris', '#57545a', 4533, 4534), c('Jaune', 'Jaune', '#d0a13e')], specs: [['Appui-tête', 'Réglable en 3D'], ['Profondeur d’assise', 'Coulissante sur 53 mm']], facets: { tete: 'Avec', struct: 'Noire', coulisse: 'Oui' } },
       { ref: 'TULIP-HW', old: 'tulip-hw', opts: { Dossier: 'Avec appui-tête', Structure: 'Claire' }, colours: [c('Gris', 'Gris', '#97979a', 4525, 4526, 4527)], specs: [['Appui-tête', 'Réglable en 3D'], ['Profondeur d’assise', 'Coulissante']], facets: { tete: 'Avec', struct: 'Claire', coulisse: 'Oui' } },
-      { ref: 'TULIP-MB', old: 'tulip-mb', opts: { Dossier: 'Sans appui-tête', Structure: 'Noire' }, colours: [c('Gris', 'Gris', '#8a8788', 4538, 4539, 4540), c('Jaune', 'Jaune', '#d0a13e')], specs: [['Accoudoirs', 'Réglables dans plusieurs directions'], ['Inclinaison', 'Mécanisme auto-réglable']], facets: { tete: 'Sans', struct: 'Noire', bras: undefined } },
+      { ref: 'TULIP-MB', old: 'tulip-mb', opts: { Dossier: 'Sans appui-tête', Structure: 'Noire' }, colours: [c('Gris', 'Gris', '#8a8788', 4538, 4539, 4540), c('Jaune', 'Jaune', '#d0a13e')], specs: [['Accoudoirs', 'Réglables dans plusieurs directions'], ['Inclinaison', 'Mécanisme auto-réglable'], ['Piètement', 'À roulettes'], ['Vérin à gaz', '']], facets: { tete: 'Sans', struct: 'Noire', bras: undefined } },
       { ref: 'TULIP-MW', old: 'tulip-mw', opts: { Dossier: 'Sans appui-tête', Structure: 'Claire' }, colours: [c('Gris', 'Gris', '#97979a', 4529)], specs: [['Inclinaison', 'Mécanisme auto-réglable, plusieurs positions de blocage']], facets: { tete: 'Sans', struct: 'Claire' } },
     ],
   },
@@ -113,7 +113,7 @@ export const travail: Family[] = [
     refs: [
       { ref: 'WAVE-B-GHB', old: 'wave-b-ghb', opts: { Dossier: 'Avec appui-tête', Structure: 'Noire' }, colours: [c('Noir', 'Noir', '#2f2f31', 3348, 3349, 3347, 3350, 3351, 3346)], specs: [['Appui-tête', 'Réglable']], facets: { tete: 'Avec', struct: 'Noire' } },
       { ref: 'WAVE-B-GHW', old: 'wave-b-ghw', opts: { Dossier: 'Avec appui-tête', Structure: 'Claire' }, colours: [c('Gris', 'Gris', '#6b6a66', 3339, 3340, 3338, 3336)], specs: [['Appui-tête', 'Réglable']], facets: { tete: 'Avec', struct: 'Claire' } },
-      { ref: 'WAVE-B-GMB', old: 'wave-b-gmb', opts: { Dossier: 'Sans appui-tête', Structure: 'Noire' }, colours: [c('Gris', 'Gris', '#4a4a4c', 4545), c('Vert', 'Vert', '#7f9670'), c('Rose', 'Rose', '#c98f86')], specs: [['Accoudoirs', 'Réglables en plusieurs positions'], ['Inclinaison', 'Mécanisme auto-réglable'], ['Soutien lombaire', 'Non précisé']], facets: { tete: 'Sans', struct: 'Noire', bras: undefined, lomb: undefined } },
+      { ref: 'WAVE-B-GMB', old: 'wave-b-gmb', opts: { Dossier: 'Sans appui-tête', Structure: 'Noire' }, colours: [c('Gris', 'Gris', '#4a4a4c', 4545), c('Vert', 'Vert', '#7f9670'), c('Rose', 'Rose', '#c98f86')], specs: [['Accoudoirs', 'Réglables en plusieurs positions'], ['Inclinaison', 'Mécanisme auto-réglable'], ['Soutien lombaire', ''], ['Structure du dossier', ''], ['Assise', 'Mousse haute densité']], facets: { tete: 'Sans', struct: 'Noire', bras: undefined, lomb: undefined } },
       { ref: 'WAVE-B-GMW', old: 'wave-b-gmw', opts: { Dossier: 'Sans appui-tête', Structure: 'Claire' }, colours: [c('Gris', 'Gris', '#6b6a66', 3343, 3344, 3342)], facets: { tete: 'Sans', struct: 'Claire' } },
     ],
     scenes: n(3336, 3346),
@@ -167,7 +167,7 @@ export const travail: Family[] = [
   {
     slug: 'ace', name: 'Ace', type: 'Siège de travail', cat: 'sieges', sub: 'travail',
     line: 'Un Diemme léger, fait de matières recyclées.',
-    text: 'Dessiné par des lignes simples, le dossier d’Ace est souple et laisse bouger librement. Diemme fabrique sa structure à partir de plastiques recyclés issus de déchets industriels et utilise un bois certifié pour l’assise.',
+    text: 'Avec ses lignes simples, le dossier d’Ace est souple et laisse bouger librement. Diemme fabrique sa structure à partir de plastiques recyclés issus de déchets industriels et utilise un bois certifié pour l’assise.',
     specs: [['Fabricant', 'Diemme'], ['Soutien lombaire', 'De série'], ['Structure', 'Plastiques issus de matériaux recyclés'], ['Assise', 'Bois certifié']],
     facets: { tete: 'Sans', struct: 'Noire', dossier: 'Maille', lomb: 'Fixe' },
     refs: [{ ref: 'ACE', old: 'ace-black', colours: [c('Gris', 'Gris', '#5d6164', 4236, 4239)] }],
@@ -182,10 +182,10 @@ export const travail: Family[] = [
   },
   {
     slug: 'time', name: 'Time', type: 'Siège de travail', cat: 'sieges', sub: 'travail',
-    line: 'Rembourré, simple, solide.',
-    text: 'Pas de maille ici : dossier et assise sont rembourrés. Time convient à qui préfère une assise enveloppante et peu de réglages.',
+    line: 'Assise rembourrée, peu de réglages.',
+    text: 'Un siège simple : assise en mousse moulée, accoudoirs fixes et dossier qui se bloque en position.',
     specs: [['Inclinaison', 'Mécanisme avec position de blocage'], ['Accoudoirs', 'Fixes'], ['Assise', 'Mousse moulée'], ['Piètement', 'Base métallique']],
-    facets: { tete: 'Sans', bras: 'Fixes', struct: 'Noire', dossier: 'Tissu' },
+    facets: { tete: 'Sans', bras: 'Fixes', struct: 'Noire', dossier: 'Maille' },
     refs: [{ ref: 'TIME-AMB', old: 'time-amb', colours: [c('Gris', 'Gris', '#3f4548', 4547, 4548)] }],
   },
   {
@@ -232,7 +232,7 @@ export const travail: Family[] = [
   {
     slug: 'siege-857', name: '857', type: 'Siège de travail', cat: 'sieges', sub: 'travail',
     line: 'Dossier haut en maille, appui-tête.',
-    text: 'Un siège à dossier haut, présenté comme siège massant dans le catalogue actuel. Le détail de la fonction massage n’est pas publié : demandez-le à un conseiller avant de commander.',
+    text: 'Un siège à dossier haut en maille, avec fonction massage. Un conseiller vous en précise le détail avant la commande.',
     facets: { tete: 'Avec', dossier: 'Maille' },
     refs: [
       { ref: '857-1', old: '857-1-massage-office-chair', opts: { Structure: 'Noire' }, colours: [c('Noir', 'Noir', '#26262f', 3775, 3776, 3778, 3777)], facets: { struct: 'Noire' } },
@@ -316,7 +316,7 @@ export const direction: Family[] = [
     facets: {},
     refs: [
       { ref: 'JUL High Backrest', old: 'jul-high-backrest', opts: { Dossier: 'Haut' }, colours: [c('Bordeaux', 'Rouge', '#5d2f35', 4213, 4221, 4223, 4225), c('Orange', 'Orange', '#cf4a34', 4214, 4217, 4219), c('Vert', 'Vert', '#8a7f35', 4399)], facets: { haut: 'Haut' } },
-      { ref: 'JUL Low Backrest', old: 'jul-low-backrest', opts: { Dossier: 'Moyen' }, colours: [c('Vert', 'Vert', '#8a7f35', 4227), c('Bordeaux', 'Rouge', '#4b2b38', 4400), c('Orange', 'Orange', '#cf4a34', 4401)], specs: [['Inclinaison', 'Non précisée pour cette version'], ['Coque', 'Assise rembourrée']], facets: { haut: 'Moyen' } },
+      { ref: 'JUL Low Backrest', old: 'jul-low-backrest', opts: { Dossier: 'Moyen' }, colours: [c('Vert', 'Vert', '#8a7f35', 4227), c('Bordeaux', 'Rouge', '#4b2b38', 4400), c('Orange', 'Orange', '#cf4a34', 4401)], specs: [['Inclinaison', ''], ['Accoudoirs', ''], ['Coque', '']], facets: { haut: 'Moyen' } },
     ],
     kin: ['velvet'],
   },
@@ -328,7 +328,7 @@ export const direction: Family[] = [
     facets: {},
     refs: [
       { ref: 'VELVET High Back', old: 'velvet-high-back', opts: { Dossier: 'Haut' }, colours: [c('Chocolat', 'Marron', '#6f4c3e', 4247)], facets: { haut: 'Haut' } },
-      { ref: 'VELVET Med Back', old: 'velvet-med-back', opts: { Dossier: 'Moyen' }, colours: [c('Chocolat', 'Marron', '#6f4c3e', 4403)], specs: [['Inclinaison', 'Non précisée pour cette version'], ['Dossier', 'Version basse']], facets: { haut: 'Moyen' } },
+      { ref: 'VELVET Med Back', old: 'velvet-med-back', opts: { Dossier: 'Moyen' }, colours: [c('Chocolat', 'Marron', '#6f4c3e', 4403)], specs: [['Inclinaison', ''], ['Accoudoirs', ''], ['Dossier', 'Moyen']], facets: { haut: 'Moyen' } },
     ],
     kin: ['jul'],
   },
@@ -411,9 +411,9 @@ export const accueil: Family[] = [
   {
     slug: 'match-1', name: 'Match 1', type: 'Chaise visiteur', cat: 'sieges', sub: 'reunion-accueil',
     line: 'Une coque nue, trois couleurs franches.',
-    text: 'Match 1 est la plus simple de la famille : une coque en polypropylène sur quatre pieds métalliques. Elle s’entretient d’un coup d’éponge et se place partout. Certaines photos la montrent avec accoudoirs : précisez la version voulue.',
+    text: 'Match 1 est la plus simple de la famille : une coque en polypropylène sur quatre pieds métalliques. Elle s’entretient d’un coup d’éponge et se place partout. Elle est vendue sans accoudoirs, même si certaines photos la montrent avec.',
     specs: [['Assise et dossier', 'Polypropylène'], ['Piètement', 'Métallique, 4 pieds']],
-    facets: { pied: '4 pieds' },
+    facets: { pied: '4 pieds', accoudoirs: 'Sans' },
     refs: [{ ref: 'MATCH 1', old: 'match1', colours: [c('Marron clair', 'Marron', '#a08d7c', 4257, 4259, 4261), c('Vert', 'Vert', '#8fb79a', 4262, 4263, 4264, 4265), c('Bleu', 'Bleu', '#6e96b6', 4252, 4253)] }],
     kin: ['match-2', 'match-3'],
   },
@@ -436,7 +436,7 @@ export const accueil: Family[] = [
     specs: [['Assise et dossier', 'Polypropylène rembourré'], ['Piètement', 'Métallique, 4 pieds']],
     facets: { pied: '4 pieds', accoudoirs: 'Avec' },
     refs: [
-      { ref: 'MATCH 3', old: 'match-3', opts: { Accoudoirs: 'Courts' }, colours: [c('Jean', 'Bleu', '#5b80a8', 4404), c('Marron clair', 'Beige', '#b9a78f', 4405), c('Vert', 'Vert', '#b9bba5', 4406)] },
+      { ref: 'MATCH 3', old: 'match-3', opts: { Accoudoirs: 'Courts' }, colours: [c('Jean', 'Bleu', '#5b80a8', 4404), c('Marron clair', 'Marron', '#b9a78f', 4405), c('Vert', 'Vert', '#b9bba5', 4406)] },
       { ref: 'MATCH 3 (accoudoirs fermés)', old: 'match-3-accoudoirs-fermes', opts: { Accoudoirs: 'Fermés' }, colours: [c('Jean', 'Bleu', '#5b80a8', 4275, 4276), c('Marron clair', 'Marron', '#87664f', 4407), c('Vert', 'Vert', '#c0c4b2', 4409), c('Rose clair', 'Rose', '#d58f7b', 4408)] },
     ],
     kin: ['match-1', 'match-2'],

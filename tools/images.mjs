@@ -41,6 +41,9 @@ async function analyse(file) {
 }
 const hex = (c) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
 
+/** Photos livrées avec un liseré blanc : on l'enlève avant d'étendre le fond. */
+const EDGE = { 4303: 16, 3770: 16 };
+
 async function run(id) {
   const file = path.join(SRC, wanted[id] ?? id);
   const meta = await sharp(file).metadata();
@@ -56,8 +59,9 @@ async function run(id) {
     const pad = { left: Math.max(0, -x0), top: Math.max(0, -y0), right: Math.max(0, x0 + side - W), bottom: Math.max(0, y0 + side - H) };
     let buf = base;
     if (pad.left + pad.top + pad.right + pad.bottom) {
-      const inner = await base.extract({ left: 2, top: 2, width: W - 4, height: H - 4 }).png({ compressionLevel: 1 }).toBuffer();
-      buf = sharp(await sharp(inner).extend({ left: pad.left + 2, top: pad.top + 2, right: pad.right + 2, bottom: pad.bottom + 2, extendWith: 'copy' }).png({ compressionLevel: 1 }).toBuffer());
+      const e = EDGE[id] ?? 2;
+      const inner = await base.extract({ left: e, top: e, width: W - 2 * e, height: H - 2 * e }).png({ compressionLevel: 1 }).toBuffer();
+      buf = sharp(await sharp(inner).extend({ left: pad.left + e, top: pad.top + e, right: pad.right + e, bottom: pad.bottom + e, extendWith: 'copy' }).png({ compressionLevel: 1 }).toBuffer());
     }
     base = sharp(await buf.extract({ left: x0 + pad.left, top: y0 + pad.top, width: side, height: side }).png({ compressionLevel: 1 }).toBuffer());
     W = H = side;

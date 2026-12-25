@@ -13,10 +13,10 @@ export function mountCloison(el: HTMLElement) {
   };
   set(p);
   const at = (x: number) => { const r = el.getBoundingClientRect(); return ((x - r.left) / r.width) * 100; };
-  let x0 = 0;
-  bar.addEventListener('pointerdown', (e) => { bar.setPointerCapture(e.pointerId); moved = false; x0 = e.clientX; e.preventDefault(); bar.focus({ preventScroll: true }); });
+  let x0 = 0, y0 = 0;
+  bar.addEventListener('pointerdown', (e) => { bar.setPointerCapture(e.pointerId); moved = false; x0 = e.clientX; y0 = e.clientY; if (e.pointerType === 'mouse') e.preventDefault(); bar.focus({ preventScroll: true }); });
   bar.addEventListener('pointermove', (e) => { if (!bar.hasPointerCapture(e.pointerId)) return; if (Math.abs(e.clientX - x0) > 4) moved = true; if (moved) set(at(e.clientX)); });
-  bar.addEventListener('pointerup', (e) => { if (bar.hasPointerCapture(e.pointerId)) bar.releasePointerCapture(e.pointerId); if (!moved) set(p > 50 ? 22 : 78, true); });
+  bar.addEventListener('pointerup', (e) => { if (bar.hasPointerCapture(e.pointerId)) bar.releasePointerCapture(e.pointerId); if (!moved && Math.abs(e.clientY - y0) < 8) set(p > 50 ? 22 : 78, true); });
   bar.addEventListener('keydown', (e) => {
     const k: Record<string, number> = { ArrowLeft: p - 8, ArrowRight: p + 8, Home: min, End: max };
     if (e.key in k) { e.preventDefault(); set(k[e.key], true); }

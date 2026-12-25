@@ -6,7 +6,7 @@ const groups = Array.from({ length: 8 }, (_, i) => routes.filter((_, k) => k % 8
 groups.forEach((g, i) => test(`toutes les pages, groupe ${i + 1}`, async ({ page }) => {
   test.setTimeout(60_000); const bad: string[] = []; let at = '';
   page.on('pageerror', (e) => bad.push(`${at} ${e.message}`)); page.on('console', (m) => m.type() === 'error' && bad.push(`${at} ${m.text()}`)); page.on('response', (r) => r.status() >= 400 && bad.push(`${at} ${r.status()} ${r.url()}`));
-  for (const r of g) for (const w of [360, 1280]) {
+  for (const r of g) for (const w of [320, 768, 1280]) {
     at = `${r} (${w})`; await page.setViewportSize({ width: w, height: 800 }); await page.goto(r);
     const o = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, h1: [...document.querySelectorAll('h1')].filter((h) => h.checkVisibility()).length, bad: /undefined|NaN|\[object/.test(document.body.innerText) }));
     if (o.w > w) bad.push(`${at} déborde : ${o.w}`); if (o.h1 !== 1) bad.push(`${at} h1 : ${o.h1}`); if (o.bad) bad.push(`${at} texte cassé`);

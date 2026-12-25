@@ -16,13 +16,13 @@ export function listing(root: HTMLElement) {
   const names = new Map($$('[data-facet]', form).map((x) => [x.dataset.facet!, x.dataset.label!]));
   let sel: Sel = {}, n = STEP, order = 'choix';
 
-  const readUrl = () => { const q = new URLSearchParams(location.search); sel = {}; for (const k of keys) { const v = q.getAll(k); if (v.length) sel[k] = v; } order = q.get('tri') ?? 'choix'; n = Math.max(STEP, +(q.get('n') ?? STEP) || STEP); };
+  const readUrl = () => { const q = new URLSearchParams(location.search); sel = {}; for (const k of keys) { const v = q.getAll(k); if (v.length) sel[k] = v; } order = q.get('tri') ?? 'choix'; if (![...sort.options].some((o) => o.value === order)) order = 'choix'; n = Math.max(STEP, +(q.get('n') ?? STEP) || STEP); };
   const writeUrl = (push: boolean) => { const q = new URLSearchParams(); for (const [k, v] of Object.entries(sel)) v.forEach((x) => q.append(k, x)); if (order !== 'choix') q.set('tri', order); if (n > STEP) q.set('n', String(n)); const s = q.toString(); history[push ? 'pushState' : 'replaceState'](null, '', location.pathname + (s ? '?' + s : '')); };
-  const len = (f: CFamily) => Math.max(...f.r.map((r) => (r.f.longueur as number) ?? 0));
+  const lens = (f: CFamily) => f.r.map((r) => (r.f.longueur as number) ?? 0).filter(Boolean), len = (f: CFamily) => Math.max(0, ...lens(f)), short = (f: CFamily) => Math.min(9999, ...lens(f));
   const sorted = (l: CFamily[]) => {
     const a = [...l];
     if (order === 'nom') a.sort((x, y) => norm(x.n).localeCompare(norm(y.n), 'fr', { numeric: true }));
-    if (order === 'court') a.sort((x, y) => (len(x) || 9999) - (len(y) || 9999));
+    if (order === 'court') a.sort((x, y) => short(x) - short(y));
     if (order === 'long') a.sort((x, y) => len(y) - len(x));
     const p = (f: CFamily) => Math.min(...f.r.map((r) => price(r) ?? 1e9));
     if (order === 'prix') a.sort((x, y) => p(x) - p(y));
@@ -38,7 +38,7 @@ export function listing(root: HTMLElement) {
   };
   const draw = (announce = false) => {
     const hits = sorted(list).map((f) => ({ f, r: matchFamily(f, sel, RANGES) })).filter((x) => x.r), shown = hits.slice(0, n), active = Object.values(sel).some((v) => v.length);
-    grid.innerHTML = shown.map(({ f, r }) => { const col = sel.couleur?.length ? r!.c.find((c) => sel.couleur.includes(c.g)) : undefined; return cardHtml(f, { r: active ? r : undefined, c: col && col.i.length ? col : undefined, sizes: '(min-width:1240px) 24vw, (min-width:700px) 33vw, 50vw' }); }).join('');
+    grid.innerHTML = shown.map(({ f, r }) => { const col = sel.couleur?.length ? r!.c.find((c) => sel.couleur.includes(c.g)) : undefined; return cardHtml(f, { r: active ? r : undefined, c: col, sizes: '(min-width:1240px) 24vw, (min-width:700px) 33vw, 50vw' }); }).join('');
     cnt.textContent = `${hits.length} produit${hits.length > 1 ? 's' : ''}`;
     more.hidden = hits.length <= n; more.textContent = `Afficher ${Math.min(STEP, hits.length - n)} produits de plus (${Math.min(n, hits.length)} sur ${hits.length})`;
     on.innerHTML = Object.entries(sel).flatMap(([k, vs]) => vs.map((v) => `<button class="chip" type="button" data-k="${k}" data-v="${esc(v)}" aria-label="Retirer le filtre ${esc(names.get(k) ?? k)} ${esc(v)}">${esc(v === 'Oui' || /^(Avec|Sans|Réglable|Fixes?|\d)$/.test(v) ? `${names.get(k)} : ${v.toLowerCase()}` : v)}${icon('close')}</button>`)).join('') + (active ? '<button class="link" type="button" data-clear>Tout effacer</button>' : '');
@@ -70,7 +70,7 @@ export function listing(root: HTMLElement) {
   more.addEventListener('click', () => { const i = n; n += STEP; writeUrl(false); draw(); $$('.card h3 a', grid)[i]?.focus({ preventScroll: true }); });
   window.addEventListener('popstate', () => { readUrl(); draw(); });
   document.addEventListener('os:demo-prix', () => { prixOpt(); draw(); });
-  const prixOpt = () => { const ok = list.filter((f) => f.r.some((r) => price(r) != null)).length >= list.length * 0.8; let o = $<HTMLOptionElement>('option[value=prix]', sort); if (ok && !o) { o = new Option('Prix croissant', 'prix'); sort.add(o); } if (!ok && o) { o.remove(); if (order === 'prix') order = 'choix'; } };
+  const prixOpt = () => { const ok = list.filter((f) => f.r.some((r) => price(r) != null)).length >= list.length * 0.8; let o = $<HTMLOptionElement>('option[value=prix]', sort); if (ok && !o) { o = new Option('Prix croissant', 'prix'); sort.add(o); } if (!ok && o) { o.remove(); if (order === 'prix') { order = 'choix'; writeUrl(false); } } };
   prixOpt(); readUrl();
   if (location.search) draw(); else { drawForms(); more.hidden = list.length <= n; if (list.length > n) draw(); }
 }

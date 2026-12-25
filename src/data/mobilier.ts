@@ -25,7 +25,7 @@ export const bureaux: Family[] = [
   {
     slug: 'bureau-bold58', name: 'Bureau Bold 58', type: 'Bureau de direction', cat: 'bureaux', sub: 'direction',
     line: 'Un plateau épais, un retour à droite ou à gauche.',
-    text: 'Bold 58 a du volume et de la présence. Le meuble de service Leaven s’installe à droite ou à gauche : précisez le sens dans votre demande.',
+    text: 'Bold 58 a du volume et de la présence. Le meuble de service Leaven s’installe à droite ou à gauche : indiquez le côté dans la note du panier.',
     specs: [['Retour', 'Meuble de service Leaven, version droite ou gauche'], ['Dimensions du retour', '169 × 60 × H 39 cm']],
     facets: { places: '1', longueur: 256, rangement: 'Oui' },
     refs: [{ ref: 'BOLD58 (bureau)', old: 'bureau-de-direction-bold58', imgs: n(4427), dims: '256 × 200 cm (hauteur à confirmer)' }],
@@ -160,7 +160,7 @@ export const bureaux: Family[] = [
   },
   {
     slug: 'poste-lz-z02', name: 'Poste partagé avec caissons, 6 places', type: 'Bureau partagé', cat: 'bureaux', sub: 'partages',
-    line: 'Six postes, chacun son caisson et ses prises.',
+    line: 'Six postes, un caisson chacun, trois prises.',
     text: 'Pour une équipe qui grandit : six postes, des séparateurs en tissu, un caisson par personne et trois prises électriques.',
     specs: [['Plateau', 'Mélaminé'], ['Séparateurs', 'Tissu'], ['Rangement', 'Caissons intégrés'], ['Structure', 'Aluminium'], ['Prises électriques', '3']],
     facets: { places: '6', longueur: 360, rangement: 'Oui', prises: 'Oui' },
@@ -324,7 +324,7 @@ export const tables: Family[] = [
   {
     slug: 'table-lz-ronde', name: 'Table ronde LZ, 90 cm', type: 'Table ronde', cat: 'tables',
     line: 'Trois pieds inclinés, personne en bout de table.',
-    text: 'Autour d’une table ronde, tout le monde est à la même place. Plateau clair, piètement en aluminium. Deux références presque identiques existent au catalogue.',
+    text: 'Autour d’une table ronde, tout le monde est à la même place. Plateau clair, piètement en aluminium.',
     specs: [['Plateau', 'MFC'], ['Piètement', 'Aluminium']],
     facets: { forme: 'Ronde', longueur: 90 },
     refs: [
@@ -351,7 +351,7 @@ export const rangements: Family[] = [
     text: 'Des niches ouvertes et des portes coulissantes en bois pour composer entre ce qu’on montre et ce qu’on range.',
     specs: [['Structure', 'MDF, placage bois'], ['Portes', 'Coulissantes, bois']],
     facets: { genre: 'Bibliothèque', ferme: 'Oui' },
-    refs: [{ ref: 'MS-G01', old: 'bibliotheque-ms-g01', imgs: n(5166, 5167), dims: '240 × 172 × P 40 cm', unavailable: true }],
+    refs: [{ ref: 'MS-G01', old: 'bibliotheque-ms-g01', imgs: n(5166, 5167), dims: '240 × 40 × H 172 cm', unavailable: true }],
     kin: ['armoire-ms', 'bureau-ms'],
   },
   {
@@ -450,7 +450,7 @@ export const rangements: Family[] = [
   {
     slug: 'caisson-lz-c1', name: 'Caisson mobile LZ', type: 'Caisson mobile', cat: 'rangements',
     line: 'Il se glisse sous le bureau et se verrouille.',
-    text: 'Un verrouillage centralisé ferme tous les tiroirs d’un coup. Deux références de mêmes dimensions : la LZ-C2 est décrite avec trois tiroirs et des roulettes.',
+    text: 'Un verrouillage centralisé ferme tous les tiroirs d’un coup. La version LZ-C2 a trois tiroirs et des roulettes.',
     specs: [['Fermeture', 'Verrouillage centralisé']],
     facets: { genre: 'Caisson', ferme: 'Oui' },
     refs: [
@@ -490,9 +490,9 @@ export const lounge: Family[] = [
   },
   {
     slug: 'collar', name: 'Collar', type: 'Fauteuil lounge', cat: 'lounge',
-    line: 'Il tourne sur lui-même et revient.',
-    text: 'Un fauteuil enveloppant qui pivote à 360 degrés. Dans un accueil, il invite à se tourner vers la personne qui arrive.',
-    specs: [['Assise', 'Mousse moulée haute densité (55)'], ['Rotation', '360°, retour automatique'], ['Revêtement', 'Tissu']],
+    line: 'Un fauteuil enveloppant qui tourne à 360°.',
+    text: 'Dans un accueil, Collar se tourne vers la personne qui arrive. Son assise en mousse dense reste ferme.',
+    specs: [['Assise', 'Mousse moulée haute densité (55)'], ['Rotation', '360°'], ['Revêtement', 'Tissu']],
     facets: { genre: 'Fauteuil' },
     refs: [{ ref: 'COLLAR', old: 'collar', colours: [c('Terracotta', 'Rouge', '#a94e43', 3519, 3854), c('Bleu', 'Bleu', '#33475a', 3518, 3517)] }],
     scenes: n(3853, 3854),

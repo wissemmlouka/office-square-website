@@ -46,7 +46,7 @@ export function search(all: CFamily[], q: string): Hit[] {
         else if (x.length > 2 && body.some((n) => n.startsWith(x))) best = Math.max(best, 3 * k);
       };
       test(w, 1);
-      if (!best) for (const s of SYN[w] ?? SYN[w + 's'] ?? []) test(s, 0.8);
+      if (!best) for (const s of [w, w + 's'].flatMap((x) => (Object.hasOwn(SYN, x) ? SYN[x] : [])).slice(0, 6)) test(s, 0.8);
       if (!best && (name.some((n) => near(w, n)) || body.some((n) => near(w, n)))) best = 1.5;
       if (!best) { all_ = false; break; }
       score += best;
@@ -91,7 +91,7 @@ export function totals(lines: { q: number; p: number | null }[]) {
   const priced = lines.filter((l) => l.p != null);
   return { items: lines.reduce((s, l) => s + l.q, 0), sum: priced.reduce((s, l) => s + l.q * (l.p as number), 0), toPrice: lines.filter((l) => l.p == null).length, priced: priced.length };
 }
-export const lineLabel = (f: CFamily, r: CRef, colour: string) => [f.c === 'sieges' ? `${f.n}, ${f.t.toLowerCase()}` : f.n, ...Object.entries(r.o).map(([k, v]) => `${k.toLowerCase()} ${v.toLowerCase()}`), colour ? `coloris ${colour.toLowerCase()}` : ''].filter(Boolean).join(', ');
+export const lineLabel = (f: CFamily, r: CRef, colour: string) => [f.c === 'sieges' ? `${f.n}, ${f.t.toLowerCase()}` : f.n, ...Object.entries(r.o).map(([k, v]) => (k === 'Coloris' ? '' : k === 'Places' ? v.toLowerCase() : `${k.toLowerCase()} ${v.toLowerCase()}`)), colour ? `coloris ${colour.toLowerCase()}` : ''].filter(Boolean).join(', ');
 
 export interface Form { type: 'particulier' | 'entreprise'; nom: string; tel: string; email: string; societe: string; matricule: string; mode: 'livraison' | 'retrait'; gouvernorat: string; ville: string; adresse: string; date: string; message: string }
 export function buildMessage(rows: { label: string; ref: string; q: number; p: number | null; note?: string; unavailable?: boolean }[], f: Form, opt: { maquette: boolean; demo?: boolean }) {
@@ -102,12 +102,12 @@ export function buildMessage(rows: { label: string; ref: string; q: number; p: n
     if (r.note) out.push(`   Note : ${r.note}`);
   }
   if (t.priced && !opt.demo) out.push('', `${t.toPrice ? 'Sous-total des articles avec prix' : 'Total'} : ${money(t.sum)}`);
-  out.push('', f.type === 'entreprise' ? `Entreprise : ${f.societe}${f.matricule ? ` (matricule fiscal ${f.matricule})` : ''}` : 'Client particulier', `Contact : ${f.nom}, ${f.tel}${f.email ? `, ${f.email}` : ''}`);
-  out.push(f.mode === 'livraison' ? `Livraison : ${[f.adresse, f.ville, f.gouvernorat].filter(Boolean).join(', ')}` : 'Retrait au showroom, Route de La Marsa');
+  out.push('', f.type === 'entreprise' ? `Entreprise : ${f.societe}${f.matricule ? ` (matricule fiscal ${f.matricule})` : ''}` : 'Client particulier', [f.nom, f.tel, f.email].some(Boolean) ? `Contact : ${[f.nom, f.tel, f.email].filter(Boolean).join(', ')}` : '');
+  out.push(f.mode === 'livraison' ? `Livraison : ${[f.adresse, f.ville, f.gouvernorat].filter(Boolean).join(', ') || 'adresse à préciser'}` : 'Retrait au showroom, Route de La Marsa');
   if (f.date) out.push(`Date souhaitée : ${f.date.split('-').reverse().join('/')}`);
   if (f.message) out.push('', f.message);
   if (opt.maquette) out.push('', '(Message préparé avec la maquette du nouveau site)');
-  return out.join('\n');
+  return out.join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
 // ————— Formulaire —————

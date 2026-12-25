@@ -3,7 +3,7 @@ export interface Guide { slug: string; title: string; intro: string; image: stri
 export const guides: Guide[] = [
   { slug: 'regler-son-siege', title: 'Régler son siège, dans l’ordre', intro: 'Un bon siège mal réglé reste inconfortable. Six gestes suffisent, en commençant par la hauteur.', image: '3863', pos: '50% 45%', minutes: 3, source: 'reglage-chaise-de-bureau', links: [['/sieges/travail/?bras=4D&lomb=Réglable', 'Voir les sièges les plus réglables'], ['/trouver-mon-siege/', 'Trouver mon siège']] },
   {
-    slug: 'lire-une-fiche-technique', title: '4D, classe 3, maille : lire une fiche technique', intro: 'Quatre mots reviennent sur toutes les fiches de sièges. Voici ce qu’ils changent vraiment.', image: '3311', pos: '50% 60%', minutes: 3, source: '4d-classe-3-mesh', links: [['/sieges/travail/', 'Comparer les sièges de travail']],
+    slug: 'lire-une-fiche-technique', title: '4D, classe 3, maille : lire une fiche technique', intro: 'Quelques mots reviennent sur toutes les fiches de sièges. Voici ce qu’ils changent vraiment.', image: '3311', pos: '50% 60%', minutes: 3, source: '4d-classe-3-mesh', links: [['/sieges/travail/', 'Comparer les sièges de travail']],
     body: [
       { h: 'Le vérin : classe 3 ou classe 4', p: ['Le vérin règle la hauteur et porte tout le poids. La classe 3 est le standard professionnel et convient à un bureau classique. La classe 4 est plus épaisse : elle vise les usages intensifs, comme un poste de garde ou un siège partagé jour et nuit.'] },
       { h: 'Les accoudoirs : de 1D à 4D', p: ['Le chiffre compte les directions de réglage.'], l: ['2D : deux directions, le plus souvent la hauteur et une autre.', '3D : une direction de plus.', '4D : hauteur, largeur, profondeur et orientation.'], },

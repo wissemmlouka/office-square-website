@@ -126,3 +126,41 @@ test('galerie et photo agrandie', async ({ page }) => {
   await page.goto('/produit/arno/'); await page.locator('.thumbs button').nth(1).click(); await expect(page.locator('.thumbs button').nth(1)).toHaveAttribute('aria-current', 'true');
   await page.locator('.stage .zoom').click(); await expect(page.locator('#zoom img')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('#zoom')).toBeHidden();
 });
+
+// ————— Pannes déjà rencontrées —————
+const fill = (p: Page, l: unknown) => p.addInitScript((v) => { if (!sessionStorage.getItem('deja')) { localStorage.setItem('panier', JSON.stringify(v)); sessionStorage.setItem('deja', '1'); } }, l);
+const TWO = [{ s: 'rhea', r: 'RHEA-GMW', c: 'Bleu-gris', q: 1 }, { s: 'caisson-h0', r: 'H0-C2', c: '', q: 2 }];
+test('taper une quantité puis cliquer tout de suite', async ({ page }) => {
+  await fill(page, TWO); await page.goto('/panier/'); await page.locator('.lines .qty input').first().fill('5');
+  await page.locator('.sum a[data-cta]').click(); await expect(page).toHaveURL(/commande/); await expect(page.locator('.sum')).toContainText('7');
+  await page.goto('/panier/'); await page.locator('.lines .qty input').first().fill('3'); await page.locator('.lines [data-rm]').first().click(); await expect(page.locator('.lines .ln')).toHaveCount(1);
+});
+test('panier vidé ailleurs : la commande et la page suivent', async ({ page, context }) => {
+  await sent(page); await fill(page, TWO); await page.goto('/commande/'); const other = await context.newPage(); await other.goto('/panier/');
+  await other.locator('.lines [data-rm]').first().click(); await expect(page.locator('[data-sum] li')).toHaveCount(1);
+  await page.locator('[data-open=cart]').first().click(); await page.locator('dialog#cart [data-rm]').click(); await page.keyboard.press('Escape'); await expect(page.locator('main')).toContainText('Votre panier est vide');
+  await expect(other.getByText('Votre panier est vide')).toBeVisible();
+});
+for (const v of ['null', '{}', '[null]', '[{"s":"rhea","r":"RHEA-GMW","c":"Bleu-gris","q":"3"}]', 'x'])
+  test(`mémoire abîmée ${v}`, async ({ page }) => {
+    const bad: string[] = []; page.on('pageerror', (e) => bad.push(e.message)); await page.addInitScript((x) => { for (const k of ['panier', 'favoris', 'comparer']) localStorage.setItem(k, x); }, v);
+    for (const u of ['/', '/panier/', '/favoris/', '/comparer/']) await page.goto(u); expect(bad).toEqual([]); await expect(page.locator('body')).not.toContainText('NaN');
+  });
+test('navigateur qui bloque la mémoire', async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('bloqué'); } }); });
+  await page.goto('/produit/rhea/'); await page.locator('.buy [data-buy]').click(); await expect(page.locator('dialog#cart')).toContainText('Rhea');
+});
+test('glisser vers le haut sur la cloison fait défiler la page', async ({ browser }) => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true, baseURL: 'http://localhost:4411' }); const page = await c.newPage(); await page.goto('/');
+  const bar = page.locator('.hero .bar'), v = await bar.getAttribute('aria-valuenow'), b = (await bar.boundingBox())!, s = await c.newCDPSession(page), x = b.x + 24, touch = (type: string, y?: number) => s.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: y == null ? [] : [{ x, y }] });
+  await touch('touchStart', 650); for (let y = 640; y >= 420; y -= 20) await touch('touchMove', y); await touch('touchEnd');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(80); expect(await bar.getAttribute('aria-valuenow')).toBe(v); await c.close();
+});
+test('la couleur filtrée suit jusqu’au panier', async ({ page }) => {
+  await page.goto('/sieges/travail/?couleur=Jaune'); await page.locator('.card', { has: page.getByRole('link', { name: 'Allen', exact: true }) }).locator('.add').click();
+  await expect(page.locator('#quick input[data-colour]:checked')).toHaveValue(/[Jj]aune/);
+});
+test('projet : les besoins restent après un rechargement, nombres vérifiés', async ({ page }) => {
+  await page.goto('/projet/'); await page.locator('label', { hasText: 'Rangements' }).click(); await page.getByText('Salle de réunion', { exact: true }).click(); await page.reload();
+  await expect(page.locator('.preview')).toHaveText(/Salle de réunion/); await page.fill('#f-postes', '-5'); await page.locator('[data-send=whatsapp]').click(); await expect(page.locator('#e-postes')).toBeVisible();
+});

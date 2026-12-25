@@ -40,25 +40,31 @@ export function pic(id: string, alt: string, sizes: string, o: { cls?: string; e
 }
 
 // ————— Mémoire de l'appareil (panier, favoris, comparaison) —————
-function read<T>(k: string, d: T): T { try { return JSON.parse(localStorage.getItem(k) ?? '') as T; } catch { return d; } }
-function write(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { say('Votre navigateur bloque l’enregistrement : le panier sera perdu en fermant la page.'); } document.dispatchEvent(new CustomEvent('os:' + k)); }
+/** Si le navigateur bloque l'enregistrement, on garde tout en mémoire jusqu'à la fermeture de la page. */
+const memory = new Map<string, string>();
+function read<T>(k: string, d: T): T {
+  try { const raw = memory.get(k) ?? localStorage.getItem(k), v = raw == null ? d : JSON.parse(raw); return Array.isArray(v) === Array.isArray(d) && typeof v === typeof d && v !== null ? (v as T) : d; } catch { return d; }
+}
+function write(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { memory.set(k, JSON.stringify(v)); say('Votre navigateur bloque l’enregistrement : le panier sera perdu en changeant de page.'); } document.dispatchEvent(new CustomEvent('os:' + k)); }
+export const keyOf = (l: Line) => `${l.r}|${l.c}`;
 const clamp = (q: number) => Math.min(999, Math.max(1, Math.round(q) || 1));
 
 export const cart = {
-  all(): Line[] { return read<Line[]>('panier', []).filter((l) => fam(l.s)?.r.some((r) => r.r === l.r)); },
+  all(): Line[] { return read<Line[]>('panier', []).filter((l) => l && typeof l === 'object' && fam(l.s)?.r.some((r) => r.r === l.r)).map((l) => ({ ...l, c: String(l.c ?? ''), q: clamp(Number(l.q)) })); },
   save(l: Line[]) { write('panier', l); },
   add(list: { s: string; r: string; c: string; q: number }[]) {
     const now = cart.all();
     for (const a of list) { const x = now.find((l) => l.r === a.r && l.c === a.c); if (x) x.q = clamp(x.q + a.q); else now.push({ ...a, q: clamp(a.q) }); }
     cart.save(now);
   },
-  set(i: number, q: number) { const l = cart.all(); if (l[i]) { l[i].q = clamp(q); cart.save(l); } },
-  note(i: number, note: string) { const l = cart.all(); if (l[i]) { l[i].note = note.trim().slice(0, 300) || undefined; try { localStorage.setItem('panier', JSON.stringify(l)); } catch { /* déjà signalé */ } } },
-  remove(i: number) { const l = cart.all(); const [x] = l.splice(i, 1); cart.save(l); return x; },
+  set(k: string, q: number) { const l = cart.all(), x = l.find((y) => keyOf(y) === k); if (x && x.q !== clamp(q)) { x.q = clamp(q); cart.save(l); } },
+  note(k: string, note: string) { const l = cart.all(), x = l.find((y) => keyOf(y) === k); if (x) { x.note = note.trim().slice(0, 300) || undefined; try { localStorage.setItem('panier', JSON.stringify(l)); } catch { memory.set('panier', JSON.stringify(l)); } } },
+  remove(k: string) { const l = cart.all(), i = l.findIndex((y) => keyOf(y) === k); if (i < 0) return null; const [line] = l.splice(i, 1); cart.save(l); return { line, i }; },
+  restore(x: { line: Line; i: number }) { const l = cart.all(), y = l.find((z) => keyOf(z) === keyOf(x.line)); if (y) y.q = clamp(y.q + x.line.q); else l.splice(x.i, 0, x.line); cart.save(l); },
   count: () => cart.all().reduce((s, l) => s + l.q, 0),
 };
 const list = (k: string, max: number) => ({
-  all: () => read<string[]>(k, []).filter((s) => fam(s)),
+  all: () => read<string[]>(k, []).filter((s) => typeof s === 'string' && fam(s)),
   has: (s: string) => read<string[]>(k, []).includes(s),
   toggle(s: string) { const l = this.all(); const i = l.indexOf(s); if (i >= 0) l.splice(i, 1); else { if (l.length >= max) return false; l.push(s); } write(k, l); return true; },
   clear: () => write(k, []),
@@ -78,7 +84,7 @@ export const priceText = (r: CRef) => { const p = price(r); return p == null ? '
 export const familyPrice = (f: CFamily) => { const p = f.r.map(price).filter((x): x is number => x != null); return p.length ? `${new Set(p).size > 1 ? 'Dès ' : ''}${money(Math.min(...p))}${f.r[0].p == null ? ' (exemple)' : ''}` : 'Prix sur demande'; };
 
 export const resolve = (l: Line) => { const f = fam(l.s)!; const r = refOf(f, l.r); const c = r.c.find((x) => x.n === l.c) ?? undefined; return { f, r, c, img: imagesOf(r, c)[0], p: price(r), q: l.q }; };
-export const optText = (r: CRef, c?: CColour) => [...Object.entries(r.o).map(([k, v]) => (/^(Coloris)$/.test(k) ? '' : `${k} : ${v.toLowerCase()}`)), c ? `Coloris : ${c.n.toLowerCase()}` : ''].filter(Boolean).join(', ');
+export const optText = (r: CRef, c?: CColour) => [...Object.entries(r.o).map(([k, v]) => (k === 'Coloris' ? '' : k === 'Places' ? v : `${k} : ${v.toLowerCase()}`)), c ? `Coloris : ${c.n.toLowerCase()}` : ''].filter(Boolean).join(', ');
 export const best = (r: CRef, name?: string) => sameColour(r, name);
 
 // ————— Fenêtres —————

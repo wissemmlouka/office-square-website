@@ -1,6 +1,6 @@
 import { matchFamily, lineLabel, search, totals, money, sameColour, imagesOf } from '../lib/logic';
 import type { Line } from '../lib/logic';
-import { $, $$, cart, compare, data, demo, esc, fam, families, familyPrice, favs, icon, openDialog, optText, page, pic, price, priceText, productUrl, qtyHtml, refOf, resolve, say, toast, wireQty } from './core';
+import { $, $$, cart, compare, data, demo, esc, fam, families, familyPrice, favs, icon, keyOf, openDialog, optText, page, pic, price, priceText, productUrl, qtyHtml, refOf, resolve, say, toast, wireQty } from './core';
 import { mountOptions } from './options';
 import type { State } from './options';
 
@@ -18,24 +18,36 @@ export function prices() {
 }
 
 // ————— Panier latéral —————
-export function lineHtml(l: Line, i: number, big: boolean) {
+export function lineHtml(l: Line, big: boolean) {
   const { f, r, c, img, p, q } = resolve(l);
   const label = lineLabel(f, r, c?.n ?? '');
-  return `<li class="ln" data-i="${i}"><a href="${productUrl(f, r, c)}" tabindex="-1" aria-hidden="true">${pic(img, '', big ? '132px' : '84px', { max: 640 })}</a><div class="tx"><a href="${productUrl(f, r, c)}">${esc(f.n)}</a><p class="small mute">${esc(optText(r, c) || (f.c === 'sieges' ? f.t : r.d ?? f.t))}</p>${big ? `<p class="small mute">Réf. ${esc(r.r)}</p>` : ''}
-<div class="act">${qtyHtml(q, label)}<button class="link" type="button" data-rm aria-label="Retirer ${esc(label)}">Retirer</button><span class="pr">${p == null ? (big ? 'Prix sur demande' : '') : money(p * q)}</span></div>
+  return `<li class="ln" data-k="${esc(keyOf(l))}"><a href="${productUrl(f, r, c)}" tabindex="-1" aria-hidden="true">${pic(img, '', big ? '132px' : '84px', { max: 640 })}</a><div class="tx"><a href="${productUrl(f, r, c)}">${esc(f.n)}</a><p class="small mute">${esc(optText(r, c) || (f.c === 'sieges' ? f.t : r.d ?? f.t))}</p>${big ? `<p class="small mute">Réf. ${esc(r.r)}</p>` : ''}
+<div class="act">${qtyHtml(q, label)}<button class="link" type="button" data-rm aria-label="Retirer ${esc(label)}">Retirer</button><span class="pr">${pricePart(p, q, big)}</span></div>
 ${big ? `<details${l.note ? ' open' : ''}><summary class="link small">Ajouter une note</summary><textarea aria-label="Note pour ${esc(label)}" maxlength="300" data-note placeholder="Tissu, étage, version…">${esc(l.note ?? '')}</textarea></details>` : ''}</div></li>`;
 }
-export function wireLines(root: HTMLElement, redraw: () => void) {
+const pricePart = (p: number | null, q: number, big: boolean) => (p == null ? (big ? 'Prix sur demande' : '') : money(p * q) + (demo.on() ? ' (exemple)' : ''));
+export function wireLines(root: HTMLElement) {
   $$('.ln', root).forEach((li) => {
-    const i = +li.dataset.i!;
-    wireQty($('.qty', li)!, (q) => { const a = document.activeElement?.getAttribute('aria-label'); cart.set(i, q); redraw(); if (a) $$('[aria-label]', root).find((x) => x.getAttribute('aria-label') === a && !(x as HTMLButtonElement).disabled)?.focus(); });
+    const k = li.dataset.k!;
+    wireQty($('.qty', li)!, (q) => cart.set(k, q));
     $('[data-rm]', li)!.addEventListener('click', () => {
-      const before = cart.all(); cart.remove(i); redraw();
-      ($('.link, a, button', root) as HTMLElement | null)?.focus();
-      toast('Article retiré', { label: 'Annuler', run: () => { cart.save(before); redraw(); } });
+      const gone = cart.remove(k);
+      ($('.ln [data-rm]', root) ?? $('a, button', root))?.focus();
+      if (gone) toast('Article retiré', { label: 'Annuler', run: () => cart.restore(gone) });
     });
-    $<HTMLTextAreaElement>('[data-note]', li)?.addEventListener('input', (e) => cart.note(i, (e.target as HTMLTextAreaElement).value));
+    $<HTMLTextAreaElement>('[data-note]', li)?.addEventListener('input', (e) => cart.note(k, (e.target as HTMLTextAreaElement).value));
   });
+}
+/** Met la liste à jour sans la reconstruire quand seules les quantités changent : un clic en cours n'est jamais perdu. */
+export function syncLines(root: HTMLElement, redraw: () => void, big: boolean) {
+  const l = cart.all(), li = $$('.ln', root);
+  if (!l.length || li.length !== l.length || li.some((x, i) => x.dataset.k !== keyOf(l[i]))) return redraw();
+  li.forEach((x, i) => {
+    const { p, q } = resolve(l[i]), input = $<HTMLInputElement>('.qty input', x)!;
+    if (+input.value !== q) input.value = String(q);
+    $<HTMLButtonElement>('[data-d="-1"]', x)!.disabled = q <= 1; $('.pr', x)!.textContent = pricePart(p, q, big);
+  });
+  $$('[data-tot]').forEach((x) => (x.innerHTML = sumHtml())); $$('[data-cta]').forEach((x) => (x.textContent = cta()));
 }
 export const sumHtml = () => {
   const t = totals(cart.all().map((l) => { const x = resolve(l); return { q: x.q, p: x.p }; }));
@@ -49,9 +61,9 @@ export function drawCart() {
     foot.hidden = true; return;
   }
   foot.hidden = false;
-  root.innerHTML = `<ul class="lines side-lines" style="gap:24px;padding-top:8px">${l.map((x, i) => lineHtml(x, i, false)).join('')}</ul>`;
-  foot.innerHTML = `${sumHtml()}<a class="btn full" href="${page('/commande/')}">${cta()}</a><a class="btn line full" href="${page('/panier/')}">Voir le panier</a>`;
-  wireLines(root, drawCart);
+  root.innerHTML = `<ul class="lines side-lines" style="gap:24px;padding-top:8px">${l.map((x) => lineHtml(x, false)).join('')}</ul>`;
+  foot.innerHTML = `<div data-tot>${sumHtml()}</div><a class="btn full" href="${page('/commande/')}" data-cta>${cta()}</a><a class="btn line full" href="${page('/panier/')}">Voir le panier</a>`;
+  wireLines(root);
 }
 export const cta = () => (cart.all().every((l) => resolve(l).p != null) ? 'Commander' : 'Demander mon prix');
 
@@ -60,17 +72,17 @@ export function addAndShow(s: string, r: string, c: string, q: number) {
   cart.add([{ s, r, c, q }]); $<HTMLDialogElement>('#quick')?.close(); drawCart(); openDialog('cart');
   say(`${fam(s)!.n} ajouté au panier`);
 }
-function quick(s: string, ref?: string) {
+function quick(s: string, ref?: string, colour?: string) {
   const f = fam(s)!, r0 = refOf(f, ref);
   if (f.r.length === 1 && r0.c.length < 2) return addAndShow(s, r0.r, r0.c[0]?.n ?? '', 1);
-  const st: State = { r: r0, c: r0.c[0] };
+  const st: State = { r: r0, c: sameColour(r0, colour) };
   $('[data-qt]')!.textContent = f.n;
   const root = $('[data-quick]')!;
   root.innerHTML = '<div data-im style="max-width:230px;margin:0 auto 14px"></div><div data-op style="display:grid;gap:20px"></div>';
   const im = $('[data-im]', root)!;
-  const show = () => { im.innerHTML = pic(imagesOf(st.r, st.c)[0], '', '300px', { max: 960, eager: true }); $('[data-qp]')!.textContent = priceText(st.r); };
+  const show = () => { im.innerHTML = pic(imagesOf(st.r, st.c)[0], '', '300px', { max: 960, eager: true }); $('[data-qp]')!.textContent = priceText(st.r); $<HTMLAnchorElement>('[data-full]')!.href = productUrl(f, st.r, st.c); };
   const foot = $('[data-quickf]')!;
-  foot.innerHTML = `<p class="price" data-qp></p><div class="row" style="grid-template-columns:auto 1fr">${qtyHtml(1, f.n)}<button class="btn" type="button" data-go>Ajouter au panier</button></div><a class="link" href="${productUrl(f)}">Voir la fiche complète</a>`;
+  foot.innerHTML = `<p class="price" data-qp></p><div class="row" style="grid-template-columns:auto 1fr">${qtyHtml(1, f.n)}<button class="btn" type="button" data-go>Ajouter au panier</button></div><a class="link" data-full href="${productUrl(f)}">Voir la fiche complète</a>`;
   const q = wireQty($('.qty', foot)!, () => {});
   mountOptions($('[data-op]', root)!, f, st, show, 'q');
   $('[data-go]', foot)!.addEventListener('click', () => addAndShow(f.s, st.r.r, st.c?.n ?? '', q.get()));
@@ -81,7 +93,7 @@ function quick(s: string, ref?: string) {
 export function compareBar() {
   $('.cmpbar')?.remove();
   const l = compare.all();
-  if (!l.length || data.page === 'comparer') return;
+  if (!l.length || !['liste', 'recherche', 'favoris', 'finder'].includes(data.page!)) return;
   const el = document.createElement('div');
   el.className = 'cmpbar'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Comparaison');
   el.innerHTML = `<span>${l.length === 1 ? '1 produit à comparer' : `${l.length} produits à comparer`}</span>${l.length > 1 ? `<a class="btn" href="${page('/comparer/')}">Comparer</a>` : ''}<button type="button" class="x" aria-label="Vider la comparaison">${icon('close')}</button>`;
@@ -117,11 +129,12 @@ export function wireShop() {
       if ((e as MouseEvent).ctrlKey || (e as MouseEvent).metaKey) return;
       e.preventDefault();
       if (t.dataset.open === 'find') find.open(); else { if (t.dataset.open === 'cart') drawCart(); openDialog(t.dataset.open); }
-    } else if (t.dataset.add) quick(t.dataset.add, t.dataset.r);
+    } else if (t.dataset.add) quick(t.dataset.add, t.dataset.r, t.dataset.c);
     else if (t.dataset.fav) { favs.toggle(t.dataset.fav); say(favs.has(t.dataset.fav) ? 'Ajouté aux favoris' : 'Retiré des favoris'); }
     else if (t.dataset.cmp) {
       const f = fam(t.dataset.cmp)!, other = compare.all().map((s) => fam(s)!).find((x) => x.c !== f.c);
       if (!compare.has(f.s) && other) { compare.clear(); compare.toggle(f.s); toast('Nouvelle comparaison : on compare des produits du même rayon.'); } else if (!compare.toggle(f.s)) toast('Quatre produits au maximum. Retirez-en un pour continuer.');
+      else if (data.page === 'produit' || data.page === 'accueil') toast(compare.has(f.s) ? `${f.n} ajouté à la comparaison` : `${f.n} retiré de la comparaison`, compare.all().length > 1 ? { label: 'Comparer', run: () => { location.href = page('/comparer/'); } } : undefined);
     } else if (t.dataset.demo !== undefined) { demo.set(!demo.on()); toast(demo.on() ? 'Aperçu : tous les prix affichés sont fictifs, à 1 000 DT.' : 'Les prix sont de nouveau sur demande.'); } else if (t.dataset.more !== undefined) { const on = t.getAttribute('aria-expanded') !== 'true'; $$('[data-more]').forEach((b) => b.setAttribute('aria-expanded', 'false')); t.setAttribute('aria-expanded', String(on)); }
   });
   document.addEventListener('keydown', (e) => {
@@ -130,9 +143,11 @@ export function wireShop() {
   });
   document.addEventListener('focusin', (e) => { if (!(e.target as Element).closest?.('.nav')) $$('[data-more]').forEach((b) => b.setAttribute('aria-expanded', 'false')); });
   for (const ev of ['panier', 'favoris', 'comparer']) document.addEventListener('os:' + ev, badges);
+  const drawer = () => { if ($<HTMLDialogElement>('#cart')?.open) syncLines($('[data-cart]')!, drawCart, false); };
+  for (const ev of ['os:panier', 'os:demo-prix']) document.addEventListener(ev, drawer);
   document.addEventListener('os:comparer', compareBar);
   document.addEventListener('os:demo-prix', () => { prices(); badges(); });
-  window.addEventListener('storage', () => { badges(); compareBar(); prices(); });
+  window.addEventListener('storage', () => { badges(); compareBar(); prices(); drawer(); });
   window.addEventListener('pageshow', () => { badges(); compareBar(); prices(); });
 }
 export { matchFamily, sameColour, price };

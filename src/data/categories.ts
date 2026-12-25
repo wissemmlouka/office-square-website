@@ -10,7 +10,7 @@ export const LENGTHS: [string, number, number][] = [['Jusqu’à 120 cm', 0, 120
 export const categories: Category[] = [
   {
     slug: 'sieges', cat: 'sieges', name: 'Sièges', short: 'Sièges', image: 'h-sieges',
-    intro: 'Du poste occupé toute la journée à la chaise du visiteur. Filtrez par réglage : c’est ce qui fait la différence.',
+    intro: 'Du poste occupé toute la journée à la chaise du visiteur. Choisissez un usage, puis filtrez par réglage.',
     subs: [
       { slug: 'travail', name: 'Sièges de travail', intro: 'Pour les postes occupés plusieurs heures par jour. Comparez les réglages avant la couleur.', image: '3864' },
       { slug: 'direction', name: 'Fauteuils de direction', intro: 'Cuir, aluminium poli et dossiers hauts pour un bureau de direction ou une salle du conseil.', image: '3205' },
@@ -67,7 +67,7 @@ export const categories: Category[] = [
     ],
   },
   {
-    slug: 'accueil-lounge', cat: 'lounge', name: 'Accueil et lounge', short: 'Accueil', image: '3853',
+    slug: 'accueil-lounge', cat: 'lounge', name: 'Accueil et lounge', short: 'Lounge', image: '3853',
     intro: 'Fauteuils, canapés et tables basses pour attendre, recevoir ou s’isoler un moment.',
     subs: [],
     filters: [
