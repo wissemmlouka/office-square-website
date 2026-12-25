@@ -4,19 +4,19 @@ import { config } from '../config';
 import { url } from '../data/images';
 const q = [
   ['Pourquoi les prix ne sont-ils pas affichés ?', 'Ils sont confirmés par un conseiller, selon la version, la quantité et le lieu de livraison. Vous recevez le prix avant de vous engager.'],
-  ['Comment envoyer ma commande ?', 'Depuis le panier, remplissez vos coordonnées. Le site prépare un message complet que vous envoyez par WhatsApp ou par e-mail.'],
+  ['Comment envoyer ma commande ?', 'Depuis le panier, remplissez vos coordonnées. Vous l’envoyez depuis le site, ou par WhatsApp ou e-mail : le message est déjà prêt.'],
   ['Faut-il créer un compte ?', 'Non. Votre panier est gardé sur votre appareil.'],
   ['Où livrez-vous ?', 'Indiquez votre gouvernorat et votre ville dans la commande. Le délai et les frais sont confirmés par un conseiller. Le retrait au showroom est aussi possible.'],
   ['Puis-je commander pour une entreprise ?', 'Oui. Choisissez « Une entreprise » et ajoutez le matricule fiscal si vous l’avez sous la main : il servira au devis et à la facture.'],
   ['Montage, garantie, retour ?', 'Un conseiller vous précise les conditions pour vos produits avant que vous validiez.'],
 ];
 ---
-<Base title="Commande et livraison" description="Comment commander chez Office Square, sans compte, par WhatsApp ou e-mail." page="aide" crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Commande et livraison' }]} jsonld={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: q.map(([a, b]) => ({ '@type': 'Question', name: a, acceptedAnswer: { '@type': 'Answer', text: b } })) }]}>
+<Base title="Commande et livraison" description="Comment commander chez Office Square, sans compte." page="aide" crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Commande et livraison' }]} jsonld={[{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: q.map(([a, b]) => ({ '@type': 'Question', name: a, acceptedAnswer: { '@type': 'Answer', text: b } })) }]}>
   <div class="wrap">
     <div class="lh"><h1>Commande et livraison</h1></div>
     <ol class="steps">
       <li><h2>Composez votre panier</h2><p>Modèle, version, coloris, quantité. Une note par article si besoin.</p></li>
-      <li><h2>Envoyez-le</h2><p>Le message est prêt : il part de votre WhatsApp ou de votre messagerie.</p></li>
+      <li><h2>Envoyez-le</h2><p>Depuis le site, par WhatsApp ou par e-mail.</p></li>
       <li><h2>Validez avec un conseiller</h2><p>Prix, disponibilité, livraison. Rien n’est engagé avant.</p></li>
     </ol>
     <div class="guide" style="margin-top:56px">

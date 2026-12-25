@@ -8,7 +8,7 @@ import type { State } from './options';
 export function badges() {
   const set = (s: string, n: number) => $$(s).forEach((el) => { el.hidden = !n; el.textContent = String(n); });
   set('[data-ncart]', cart.count()); set('[data-nfav]', favs.all().length);
-  $$('[data-open="cart"]').forEach((a) => a.setAttribute('aria-label', `Panier, ${cart.count()} article${cart.count() > 1 ? 's' : ''}`));
+  $$('.head [data-open="cart"]').forEach((a) => a.setAttribute('aria-label', `Panier, ${cart.count()} article${cart.count() > 1 ? 's' : ''}`));
   $$('[data-fav]').forEach((b) => { const on = favs.has(b.dataset.fav!); b.setAttribute('aria-pressed', String(on)); });
   $$('[data-cmp]').forEach((b) => b.setAttribute('aria-pressed', String(compare.has(b.dataset.cmp!))));
 }

@@ -25,3 +25,5 @@ export const config = {
     { name: 'LinkedIn', url: 'https://www.linkedin.com/company/office-square-tn' },
   ],
 } as const;
+
+if (!config.maquette && !config.apiUrl && typeof process !== 'undefined') console.warn('[Office Square] PUBLIC_API_URL est vide : le bouton « Envoyer ma demande » est retiré, il reste WhatsApp et e-mail.');

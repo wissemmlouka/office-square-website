@@ -4,8 +4,9 @@ import { config } from '../config';
 ---
 <Base title="Confidentialité" description="Ce que le site enregistre, et ce qu’il n’enregistre pas." page="legal" noindex crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Confidentialité' }]}>
   <div class="wrap"><div class="lh"><h1>Confidentialité</h1></div><div class="prose">
-    <h2>Ce qui reste sur votre appareil</h2><p>Le panier, les favoris et la comparaison sont enregistrés dans votre navigateur. Le formulaire est gardé le temps de la visite, pour ne pas le remplir deux fois. Rien de tout cela n’est envoyé à un serveur.</p>
-    <h2>Ce que vous envoyez</h2><p>Vos coordonnées partent uniquement dans le message que vous envoyez vous-même, par WhatsApp ou par e-mail, à Office Square.</p>
+    <h2>Ce qui reste sur votre appareil</h2><p>Le panier, les favoris et la comparaison sont enregistrés dans votre navigateur. Le formulaire est gardé le temps de la visite, pour ne pas le remplir deux fois. Rien ne part avant que vous envoyiez une demande.</p>
+    <h2>Ce que vous envoyez</h2><p>{config.apiUrl ? 'Quand vous appuyez sur « Envoyer ma demande », vos coordonnées, votre panier ou votre projet sont transmis à Office Square pour vous répondre. Vous pouvez aussi envoyer le même message par WhatsApp ou par e-mail.' : 'Vos coordonnées partent uniquement dans le message que vous envoyez vous-même, par WhatsApp ou par e-mail, à Office Square.'}</p>
+    {config.apiUrl && <p>La durée de conservation est à compléter par l’entreprise avant la mise en ligne.</p>}
     <h2>Ce que le site n’utilise pas</h2><p>Aucun cookie publicitaire, aucune mesure d’audience, aucun service tiers au chargement des pages.</p>
     <h2>Vos droits</h2><p>Pour consulter, corriger ou supprimer vos données, écrivez à {config.email}. La déclaration auprès de l’INPDP est à compléter par l’entreprise avant la mise en ligne.</p>
   </div></div>

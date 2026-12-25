@@ -6,8 +6,8 @@ import Send from '../components/Send.astro';
 ---
 <Base title="Présenter un projet d’aménagement" description="Bureaux, cabinet, salle de formation ou espace d’accueil : décrivez votre projet aux conseillers Office Square." page="projet" current="projet" crumbs={[{ name: 'Accueil', href: '/' }, { name: 'Projet' }]}>
   <div class="wrap">
-    <div class="lh"><h1>On ne vend pas de meubles, on crée des espaces.</h1><p class="lead">Décrivez votre espace, puis envoyez votre plan dans la conversation WhatsApp. Un conseiller issu de l’architecture intérieure vous répond, avec l’appui du bureau d’études.</p></div>
-    <div data-root class="finder" style="grid-template-columns:minmax(0,7fr) minmax(0,5fr)">
+    <div class="lh"><h1>On ne vend pas de meubles, on crée des espaces.</h1><p class="lead">Décrivez votre espace, et envoyez votre demande. Un conseiller issu de l’architecture intérieure vous répond, avec l’appui du bureau d’études.</p></div>
+    <div data-root><div class="finder proj">
       <form class="form" novalidate>
         <div class="errs" role="alert" hidden></div>
         <fieldset><legend>Votre espace</legend>
@@ -24,9 +24,9 @@ import Send from '../components/Send.astro';
           <Field n="email" label="E-mail" type="email" auto="email" opt />
           <Field n="ville" label="Ville" auto="address-level2" opt />
         </fieldset>
-        <div><Send label="Envoyer par WhatsApp" /><p class="small mute" style="margin-top:10px">Vous pourrez joindre votre plan ou vos photos directement dans la conversation.</p></div>
+        <Send projet />
       </form>
-      <div style="display:grid;gap:var(--g)"><Img id="3876" alt="Open space clair équipé de sièges Seagull" sizes="(min-width:1000px) 40vw, 100vw" /><Img id="3750" alt="Salle de formation avec chaises Ara autour d’une table" sizes="(min-width:1000px) 40vw, 100vw" /><p class="small mute">Photos d’ambiance des gammes Seagull et Ara.</p></div>
-    </div>
+      <div class="proj-ph"><Img id="3876" alt="Open space clair équipé de sièges Seagull" sizes="(min-width:1000px) 40vw, 100vw" /><Img id="3750" alt="Salle de formation avec chaises Ara autour d’une table" sizes="(min-width:1000px) 40vw, 100vw" /><p class="small mute">Photos d’ambiance des gammes Seagull et Ara.</p></div>
+    </div></div>
   </div>
 </Base>

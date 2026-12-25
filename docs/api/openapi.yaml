@@ -1,0 +1,128 @@
+openapi: 3.1.0
+info:
+  title: Office Square, réception des demandes du site
+  version: 1.0.0
+  description: |
+    Le site envoie ici les commandes et les projets. Ce contrat est la seule chose que le back-office doit respecter.
+
+    À la charge du back-office :
+    - Tout revalider. Le navigateur n'est pas une source sûre.
+    - Garder ses propres prix. `prixAffiche` indique seulement ce que le client a vu.
+    - Enregistrer la demande avant de répondre 201, puis prévenir l'équipe.
+    - Reconnaître `Idempotency-Key` avec une contrainte d'unicité en base : même clé et même contenu, même réponse, sans second enregistrement.
+    - Autoriser en CORS l'adresse du site et elle seule, avec les en-têtes `Content-Type` et `Idempotency-Key`.
+    - Limiter le nombre d'envois par adresse IP et la taille du corps (200 Ko suffisent).
+    - Isoler les demandes dont `siteWeb` est rempli : ce champ est invisible, une personne le laisse vide.
+    - Échapper les textes à l'affichage, et ne pas écrire de coordonnées dans les journaux techniques.
+servers:
+  - url: https://exemple.invalid/api
+    description: À remplacer par l'adresse réelle, donnée au site par PUBLIC_API_URL
+paths:
+  /demandes:
+    post:
+      summary: Recevoir une commande ou un projet
+      operationId: creerDemande
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/Commande'
+                - $ref: '#/components/schemas/Projet'
+              discriminator: { propertyName: type, mapping: { commande: '#/components/schemas/Commande', projet: '#/components/schemas/Projet' } }
+            examples:
+              commande: { externalValue: exemple-commande.json }
+              projet: { externalValue: exemple-projet.json }
+      responses:
+        '201': { description: Demande enregistrée, content: { application/json: { schema: { $ref: '#/components/schemas/Recue' } } } }
+        '200': { description: 'Demande déjà enregistrée avec cette clé, même référence', content: { application/json: { schema: { $ref: '#/components/schemas/Recue' } } } }
+        '409': { description: Même clé avec un contenu différent }
+        '422': { description: 'Champs à corriger, affichés sous les champs du formulaire', content: { application/json: { schema: { $ref: '#/components/schemas/Erreurs' } } } }
+        '429': { description: "Trop d'envois, le site propose de réessayer" }
+        '5XX': { description: 'Panne, le site garde la demande et propose de réessayer avec la même clé' }
+components:
+  schemas:
+    Recue:
+      type: object
+      required: [reference]
+      properties: { reference: { type: string, description: 'Affichée au client' } }
+    Erreurs:
+      type: object
+      required: [erreurs]
+      properties:
+        erreurs:
+          type: array
+          items:
+            type: object
+            required: [champ, message]
+            properties: { champ: { type: string, examples: [client.telephone] }, message: { type: string } }
+    Client:
+      type: object
+      required: [type, nom, telephone, email, societe, matriculeFiscal]
+      properties:
+        type: { enum: [particulier, entreprise] }
+        nom: { type: string, minLength: 1, maxLength: 200 }
+        telephone: { type: string, maxLength: 200 }
+        email: { type: [string, 'null'], maxLength: 200 }
+        societe: { type: [string, 'null'], maxLength: 200 }
+        matriculeFiscal: { type: [string, 'null'], maxLength: 30 }
+    Commun:
+      type: object
+      required: [version, maquette, client, message, siteWeb]
+      properties:
+        version: { const: 1 }
+        maquette: { type: boolean, description: Vrai si la demande vient de la maquette }
+        client: { $ref: '#/components/schemas/Client' }
+        message: { type: [string, 'null'], maxLength: 1000 }
+        siteWeb: { type: string, description: Champ piège }
+    Commande:
+      allOf:
+        - $ref: '#/components/schemas/Commun'
+        - type: object
+          required: [type, lignes, reception]
+          properties:
+            type: { const: commande }
+            lignes:
+              type: array
+              minItems: 1
+              items:
+                type: object
+                required: [reference, produit, coloris, quantite, note, prixAffiche]
+                properties:
+                  reference: { type: string }
+                  produit: { type: string }
+                  coloris: { type: [string, 'null'] }
+                  quantite: { type: integer, minimum: 1, maximum: 999 }
+                  note: { type: [string, 'null'] }
+                  prixAffiche: { type: [number, 'null'], description: 'Prix unitaire vu par le client, en dinars. Vide tant que les prix sont sur demande.' }
+            reception:
+              type: object
+              required: [mode, gouvernorat, ville, adresse, dateSouhaitee]
+              properties:
+                mode: { enum: [livraison, retrait] }
+                gouvernorat: { type: [string, 'null'] }
+                ville: { type: [string, 'null'] }
+                adresse: { type: [string, 'null'] }
+                dateSouhaitee: { type: [string, 'null'], format: date }
+    Projet:
+      allOf:
+        - $ref: '#/components/schemas/Commun'
+        - type: object
+          required: [type, projet]
+          properties:
+            type: { const: projet }
+            projet:
+              type: object
+              required: [espace, besoins, postes, surface, ville]
+              properties:
+                espace: { type: string }
+                besoins: { type: array, items: { type: string } }
+                postes: { type: [number, 'null'] }
+                surface: { type: [number, 'null'] }
+                ville: { type: [string, 'null'] }

@@ -1,0 +1,25 @@
+{
+  "type": "projet",
+  "version": 1,
+  "maquette": false,
+  "client": {
+    "type": "particulier",
+    "nom": "Client Exemple",
+    "telephone": "+216 20 000 000",
+    "email": null,
+    "societe": null,
+    "matriculeFiscal": null
+  },
+  "projet": {
+    "espace": "Bureaux d’entreprise",
+    "besoins": [
+      "Sièges",
+      "Salle de réunion"
+    ],
+    "postes": 12,
+    "surface": 200,
+    "ville": "Tunis"
+  },
+  "message": null,
+  "siteWeb": ""
+}

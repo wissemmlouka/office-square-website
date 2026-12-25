@@ -1,11 +1,21 @@
 ---
 import Icon from './Icon.astro';
-interface Props { label: string }
+import { config } from '../config';
+import { url } from '../data/images';
+interface Props { projet?: boolean }
+/* Le bouton du site existe si un back-office répond, ou dans la maquette, où il montre la demande sans l'envoyer. */
+const site = !!config.apiUrl || config.maquette;
 ---
-<p class="small">Le site prépare votre message. Il part seulement quand vous appuyez sur Envoyer dans WhatsApp ou dans votre messagerie.</p>
-<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px">
-  <button class="btn" type="button" data-send="whatsapp"><Icon name="whatsapp" />{Astro.props.label}</button>
-  <button class="btn alt" type="button" data-send="email">Envoyer par e-mail</button>
-  <button class="btn alt" type="button" data-send="copie">Copier le message</button>
+<div class="envoi">
+  <div class="pot" aria-hidden="true"><label>Ne remplissez pas ce champ<input type="text" name="siteWeb" tabindex="-1" autocomplete="off" /></label></div>
+  {site && <button class="btn grand" type="submit" data-send="site"><span>Envoyer ma demande</span></button>}
+  <div class="alerte" role="alert" data-alerte hidden></div>
+  <div class="ou">
+    {site && <span class="mute">Ou envoyez-la vous-même :</span>}
+    <button class:list={site ? 'link' : 'btn'} type="button" data-send="whatsapp">{!site && <Icon name="whatsapp" />}{site ? 'WhatsApp' : 'Envoyer par WhatsApp'}</button>
+    <button class="link" type="button" data-send="email">E-mail</button>
+    <button class="link" type="button" data-send="copie">Copier le message</button>
+  </div>
+  <p class="small mute">Vos coordonnées servent uniquement à vous répondre. <a href={url('/confidentialite/')}>Confidentialité</a>.{Astro.props.projet && ' Vous pourrez joindre votre plan dans la conversation avec le conseiller.'}</p>
+  <details id="apercu"><summary class="link">Voir le message WhatsApp ou e-mail</summary><p class="preview" tabindex="0"></p></details>
 </div>
-<details style="margin-top:20px" id="apercu"><summary class="link">Voir le message</summary><p class="preview" tabindex="0"></p></details>

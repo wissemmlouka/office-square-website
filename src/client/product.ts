@@ -4,7 +4,7 @@ import { mountOptions } from './options';
 import type { State } from './options';
 import { addAndShow } from './shop';
 import { WHY } from '../data/glossaire';
-import { place3d, vignette, vue3d } from './trois';
+import { place3d, vignette, vue3d, webgl } from './trois';
 import type { Vue } from './3d/vue';
 
 /** Réglages montrés sur le modèle 3D des sièges. */
@@ -46,7 +46,7 @@ export function product(root: HTMLElement) {
   const url = () => { const s = new URL(productUrl(f, st.r, st.c)).search; history.replaceState(null, '', (s || location.pathname) + (in3d ? '#3d' : '')); };
 
   // ————— Vue 3D —————
-  const vue = $('[data-vue3]', root), tabs = $$('[data-vue]', root), regl = $('[data-regl]', root);
+  const vue = webgl() ? $('[data-vue3]', root) : null, tabs = $$('[data-vue]', root), regl = $('[data-regl]', root);
   let v: Vue | null = null, opening: Promise<void> | null = null, in3d = false, shown = '';
   /** Traits de cote autour du modèle, avec les dimensions du catalogue. */
   const cotes = () => {
@@ -97,7 +97,8 @@ export function product(root: HTMLElement) {
   const sync = () => {
     const now = imgs().join(); if (now !== ids) { ids = now; gallery(); }
     text();
-    if (vue) { $('.bascule', root)!.hidden = !st.r.m; if (in3d) { if (st.r.m) void draw3d(); else go(false); } }
+    const b3 = $('.bascule', root); if (b3) b3.hidden = !vue || !st.r.m;
+    if (vue) { if (in3d) { if (st.r.m) void draw3d(); else go(false); } }
   };
   mountOptions($('[data-op]', root)!, f, st, () => { sync(); url(); }, 'p');
   sync();

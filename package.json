@@ -1,6 +1,6 @@
 {
   "name": "office-square-boutique",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,6 +11,7 @@
     "bundle": "node tools/bundle.mjs",
     "build": "npm run bundle && astro build && node tools/offline.mjs",
     "preview": "astro preview",
+    "api:essai": "node tools/api-essai.mjs",
     "check": "astro check",
     "test": "vitest run",
     "e2e": "playwright test"

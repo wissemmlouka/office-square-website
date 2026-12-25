@@ -1,0 +1,40 @@
+{
+  "type": "commande",
+  "version": 1,
+  "maquette": false,
+  "client": {
+    "type": "entreprise",
+    "nom": "Client Exemple",
+    "telephone": "+216 20 000 000",
+    "email": "client@exemple.tn",
+    "societe": "Société Exemple",
+    "matriculeFiscal": null
+  },
+  "lignes": [
+    {
+      "reference": "RHEA-GMW",
+      "produit": "Rhea, siège de travail, dossier sans appui-tête, coloris bleu-gris",
+      "coloris": "Bleu-gris",
+      "quantite": 4,
+      "note": null,
+      "prixAffiche": null
+    },
+    {
+      "reference": "H0-C2",
+      "produit": "Caisson assise H0",
+      "coloris": null,
+      "quantite": 4,
+      "note": "Clés identiques",
+      "prixAffiche": null
+    }
+  ],
+  "reception": {
+    "mode": "livraison",
+    "gouvernorat": "Sfax",
+    "ville": "Sakiet Ezzit",
+    "adresse": null,
+    "dateSouhaitee": null
+  },
+  "message": "Troisième étage avec ascenseur",
+  "siteWeb": ""
+}

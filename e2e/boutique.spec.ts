@@ -41,7 +41,7 @@ test('retrait au showroom : pas d’adresse demandée', async ({ page }) => {
 
 test('filtres, adresse partageable et retour arrière', async ({ page }) => {
   await page.goto('/sieges/travail/'); const all = await page.locator('.grid .card:visible').count();
-  const box = page.locator('.filters label.fv', { hasText: '4D' }).first(); const n = +(await box.locator('.q').textContent())!;
+  await page.locator('.filters summary', { hasText: 'Accoudoirs' }).click(); const box = page.locator('.filters label.fv', { hasText: '4D' }).first(); const n = +(await box.locator('.q').textContent())!;
   await box.click(); await expect(page).toHaveURL(/bras=4D/); await expect(page.locator('.grid .card:visible')).toHaveCount(n); expect(n).toBeLessThan(all);
   await expect(page.locator('.cnt')).toContainText(String(n));
   await page.locator('.grid .card h2 a, .grid .card h3 a').first().click(); await expect(page).toHaveURL(/produit/); await page.goBack();
@@ -94,15 +94,13 @@ test('prix d’exemple : visibles, signalés, jamais envoyés', async ({ page })
   await page.locator('[data-demo]').click(); await page.goto('/sieges/'); await expect(page.locator('.card').first()).toContainText('Prix sur demande');
 });
 
-test('accueil : postes, réglages, salle, cloison', async ({ page }) => {
+test('accueil : postes, réglages, salle', async ({ page }) => {
   await page.goto('/'); const c = page.locator('[data-composer]');
-  await c.getByText('6 places', { exact: true }).click(); await expect(c.locator('.seats img')).toHaveCount(6); await c.getByText('Seagull', { exact: true }).click();
+  await c.getByText('6 places', { exact: true }).click(); await expect(c.locator('[data-places]')).toHaveAttribute('data-places', '6'); await c.getByText('Seagull', { exact: true }).click();
   await c.locator('[data-go]').click(); await expect(page.locator('dialog#cart')).toContainText('Seagull'); await page.goto('/panier/'); await expect(page.locator('.lines li')).toHaveCount(3);
   await page.goto('/'); const s = page.locator('[data-settings]'); await s.getByText('Appui-tête', { exact: true }).click(); await expect(s.locator('[data-all]')).toContainText(/\d+/); expect(await s.locator('.card').count()).toBeGreaterThan(0);
   const href = await s.locator('[data-all]').getAttribute('href'); const n = +(await s.locator('[data-all]').textContent())!.match(/\d+/)![0]; await page.goto(href!); await expect(page.locator('.grid .card:visible')).toHaveCount(n);
   await page.goto('/'); await page.locator('[name=sl]').fill('250'); await expect(page.locator('[data-ol]')).toHaveText('2,5 m'); await expect(page.locator('[data-plan] svg')).toBeVisible();
-  const bar = page.locator('.hero .bar'); await bar.focus(); const v = +(await bar.getAttribute('aria-valuenow'))!; await page.keyboard.press('ArrowLeft'); expect(+(await bar.getAttribute('aria-valuenow'))!).toBeLessThan(v);
-  const box = (await bar.boundingBox())!; await page.mouse.move(box.x + 24, box.y + 200); await page.mouse.down(); await page.mouse.move(box.x - 300, box.y + 200, { steps: 6 }); await page.mouse.up(); expect(+(await bar.getAttribute('aria-valuenow'))!).toBeLessThan(55);
 });
 
 test('trouver mon siège', async ({ page }) => {
@@ -150,12 +148,6 @@ test('navigateur qui bloque la mémoire', async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('bloqué'); } }); });
   await page.goto('/produit/rhea/'); await page.locator('.buy [data-buy]').click(); await expect(page.locator('dialog#cart')).toContainText('Rhea');
 });
-test('glisser vers le haut sur la cloison fait défiler la page', async ({ browser }) => {
-  const c = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true, baseURL: 'http://localhost:4411' }); const page = await c.newPage(); await page.goto('/');
-  const bar = page.locator('.hero .bar'), v = await bar.getAttribute('aria-valuenow'), b = (await bar.boundingBox())!, s = await c.newCDPSession(page), x = b.x + 24, touch = (type: string, y?: number) => s.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: y == null ? [] : [{ x, y }] });
-  await touch('touchStart', 650); for (let y = 640; y >= 420; y -= 20) await touch('touchMove', y); await touch('touchEnd');
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(80); expect(await bar.getAttribute('aria-valuenow')).toBe(v); await c.close();
-});
 test('la couleur filtrée suit jusqu’au panier', async ({ page }) => {
   await page.goto('/sieges/travail/?couleur=Jaune'); await page.locator('.card', { has: page.getByRole('link', { name: 'Allen', exact: true }) }).locator('.add').click();
   await expect(page.locator('#quick input[data-colour]:checked')).toHaveValue(/[Jj]aune/);
@@ -163,4 +155,68 @@ test('la couleur filtrée suit jusqu’au panier', async ({ page }) => {
 test('projet : les besoins restent après un rechargement, nombres vérifiés', async ({ page }) => {
   await page.goto('/projet/'); await page.locator('label', { hasText: 'Rangements' }).click(); await page.getByText('Salle de réunion', { exact: true }).click(); await page.reload();
   await expect(page.locator('.preview')).toHaveText(/Salle de réunion/); await page.fill('#f-postes', '-5'); await page.locator('[data-send=whatsapp]').click(); await expect(page.locator('#e-postes')).toBeVisible();
+});
+
+// ————— Vue 3D —————
+test('vue 3D : s’ouvre, tourne, montre les cotes, revient aux photos', async ({ page }) => {
+  await page.goto('/produit/table-ms/'); await page.getByRole('button', { name: 'Vue 3D' }).click();
+  const v = page.locator('.vue3'); await expect(v.locator('canvas')).toBeVisible({ timeout: 20_000 }); await expect(page).toHaveURL(/#3d/);
+  await expect.poll(() => v.locator('canvas').screenshot().then((b) => b.length), { timeout: 15_000 }).toBeGreaterThan(6000);
+  const avant = await v.locator('canvas').screenshot(), b = (await v.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 - 220, b.y + b.height / 2, { steps: 8 }); await page.mouse.up();
+  await expect.poll(async () => Buffer.compare(avant, await v.locator('canvas').screenshot())).not.toBe(0);
+  await page.locator('[data-cotes]').click(); await expect(v).toContainText(/360/);
+  await page.getByRole('button', { name: 'Photos' }).click(); await expect(v).toBeHidden();
+});
+test('sans WebGL : les photos restent, pas de bouton 3D mort', async ({ page }) => {
+  await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: any[]) { return /webgl/.test(t) ? null : (g as any).call(this, t, ...a); } as any; });
+  await page.goto('/produit/rhea/#3d'); await expect(page.locator('.stage img').first()).toBeVisible(); await expect(page.getByRole('button', { name: 'Vue 3D' })).toBeHidden();
+  await page.goto('/'); await expect(page.locator('.etude img').first()).toBeVisible();
+});
+
+// ————— Envoi au back-office —————
+const API = 'https://api.exemple.invalid';
+/** Branche le site sur un faux back-office, comme le ferait PUBLIC_API_URL. */
+async function api(page: Page, rep: (n: number, corps: any, cle: string) => { status: number; json?: unknown } | null) {
+  const vus: { corps: any; cle: string }[] = [];
+  await page.route(/\.html$|\/$|\/(\?.*)?$/, async (r) => { if (r.request().resourceType() !== 'document') return r.fallback(); const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()).replace('<body ', `<body data-api="${API}" `) }); });
+  await page.route(`${API}/**`, async (r) => {
+    const h = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: h });
+    const corps = r.request().postDataJSON(), cle = r.request().headers()['idempotency-key']; vus.push({ corps, cle });
+    const o = rep(vus.length, corps, cle); if (!o) return r.abort(); await r.fulfill({ status: o.status, headers: h, json: o.json ?? {} });
+  });
+  return vus;
+}
+const remplir = async (p: Page) => { await p.locator('label', { hasText: 'Retrait au showroom' }).click(); await p.fill('#f-nom', 'Essai Client'); await p.fill('#f-tel', '29754684'); };
+
+test('commande envoyée au back-office : référence affichée, panier vidé', async ({ page }) => {
+  const vus = await api(page, () => ({ status: 201, json: { reference: 'OS-77' } })); await fill(page, TWO); await page.goto('/commande/'); await remplir(page);
+  await page.getByRole('button', { name: 'Envoyer ma demande' }).click(); await expect(page.getByRole('heading', { name: 'Demande reçue' })).toBeFocused(); await expect(page.locator('main')).toContainText('OS-77');
+  expect(vus).toHaveLength(1); expect(vus[0].cle).toMatch(/^[0-9a-f-]{36}$/); expect(vus[0].corps).toMatchObject({ type: 'commande', client: { nom: 'Essai Client', telephone: '+216 29 754 684', email: null }, reception: { mode: 'retrait', ville: null }, siteWeb: '', lignes: [{ reference: 'RHEA-GMW', quantite: 1, prixAffiche: null }, { reference: 'H0-C2', quantite: 2 }] });
+  await page.goto('/panier/'); await expect(page.getByText('Votre panier est vide')).toBeVisible();
+});
+test('panne puis nouvel essai : même clé, panier gardé, pas de faux succès', async ({ page }) => {
+  const vus = await api(page, (n) => (n === 1 ? { status: 503 } : n === 2 ? null : n === 3 ? { status: 200 } : { status: 201, json: { reference: 'OS-78' } })); await fill(page, TWO); await page.goto('/commande/'); await remplir(page);
+  const b = page.locator('[data-send=site]');
+  for (let i = 1; i <= 3; i++) { await b.click(); await expect.poll(() => vus.length).toBe(i); await expect(page.locator('[data-alerte]')).toContainText('n’a pas confirmé'); await expect(b).toHaveText('Réessayer'); await expect(page.locator('[data-sum] li')).toHaveCount(2); }
+  await b.click(); await expect(page.locator('main')).toContainText('OS-78'); expect(new Set(vus.map((x) => x.cle)).size).toBe(1);
+});
+test('champ refusé par le back-office : montré sur le champ, nouvelle clé après correction', async ({ page }) => {
+  const vus = await api(page, (n) => (n === 1 ? { status: 422, json: { erreurs: [{ champ: 'client.telephone', message: 'Ce numéro n’existe pas.' }] } } : { status: 201, json: { reference: 'OS-79' } })); await fill(page, TWO); await page.goto('/commande/'); await remplir(page);
+  await page.locator('[data-send=site]').click(); await expect(page.locator('#e-tel')).toHaveText('Ce numéro n’existe pas.'); await expect(page.locator('#f-tel')).toBeFocused();
+  await page.fill('#f-tel', '20123456'); await page.keyboard.press('Enter'); await expect(page.locator('main')).toContainText('OS-79'); expect(vus).toHaveLength(2); expect(vus[0].cle).not.toBe(vus[1].cle);
+});
+test('double clic : une seule demande', async ({ page }) => {
+  const vus = await api(page, () => ({ status: 201, json: { reference: 'OS-80' } })); await fill(page, TWO); await page.goto('/commande/'); await remplir(page);
+  await page.locator('[data-send=site]').dblclick(); await expect(page.locator('main')).toContainText('OS-80'); expect(vus).toHaveLength(1);
+});
+test('projet envoyé au back-office', async ({ page }) => {
+  const vus = await api(page, () => ({ status: 201, json: { reference: 'OS-81' } })); await page.goto('/projet/'); await page.getByText('Salle de réunion', { exact: true }).click(); await page.fill('#f-postes', '12'); await page.fill('#f-nom', 'Essai'); await page.fill('#f-tel', '29754684');
+  await page.locator('[data-send=site]').click(); await expect(page.locator('main')).toContainText('OS-81'); expect(vus[0].corps).toMatchObject({ type: 'projet', projet: { besoins: ['Salle de réunion'], postes: 12, surface: null } });
+});
+test('maquette sans back-office : la demande est montrée, rien ne part, le panier reste', async ({ page }) => {
+  const dehors: string[] = []; page.on('request', (r) => { if (r.method() !== 'GET') dehors.push(r.url()); }); await fill(page, TWO); await page.goto('/commande/'); await remplir(page);
+  await page.locator('[data-send=site]').click(); await expect(page.locator('main')).toContainText('rien n’a été envoyé ni enregistré'); await expect(page.locator('.recu')).toContainText('RHEA-GMW'); expect(dehors).toEqual([]);
+  await page.getByRole('button', { name: 'Revenir à ma demande' }).click(); await expect(page.locator('#f-nom')).toHaveValue('Essai Client'); await expect(page.locator('[data-sum] li')).toHaveCount(2);
 });

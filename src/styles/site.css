@@ -509,8 +509,15 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .envoi .btn[aria-busy=true]::before { content: ''; width: 18px; height: 18px; border-radius: 50%; border: 2.500px solid rgb(255 255 255 / .35); border-top-color: #fff; animation: tour .8s linear infinite; }
 @keyframes tour { to { transform: rotate(1turn); } }
 .ou { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
-.recu { display: grid; gap: 4px; font-size: 16px; }
-.recu dt { color: var(--mute); font-size: 14px; margin-top: 10px; }
+.alerte { background: #fdeceb; color: #8c1d18; border-radius: var(--r-m); padding: 14px 18px; max-width: 60ch; }
+.apercu { background: #fff; border-radius: var(--r-m); padding: clamp(18px, 2.5vw, 32px); width: min(760px, 100%); display: grid; gap: 16px; }
+.apercu-t { font-size: 22px; font-weight: 580; letter-spacing: -.02em; }
+.apercu pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.5 ui-monospace, Consolas, monospace; margin-top: 12px; }
+.recu { display: grid; font-size: 16px; }
+.recu > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 20px; padding-block: 11px; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+.recu dt { color: var(--mute); }
+.finder.proj { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.proj-ph { display: grid; gap: var(--g); }
 .recu dd { font-weight: 520; margin: 0; }
 .pot { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
@@ -588,11 +595,12 @@ main .wrap > picture > img { border-radius: var(--r-l); }
 }
 @media (max-width: 1000px) {
   :root { --m: 20px; }
-  .compo, .booth, .salle, .detail, .cartp, .guide, .finder, .recit { grid-template-columns: minmax(0, 1fr); }
+  .compo, .booth, .salle, .detail, .cartp, .guide, .finder, .finder.proj, .recit { grid-template-columns: minmax(0, 1fr); }
   .guide .fig, .sum { position: static; }
   .pdp { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .buy { position: static; }
   .finder > div:last-child { position: static; }
+  .proj-ph { grid-template-columns: 1fr 1fr; } .proj-ph p { grid-column: 1 / -1; }
   .fbar .filters { display: none; }
   .bar2 { flex: 1; margin: 0; }
   .bar2 .cnt { order: 3; margin-left: auto; }
@@ -612,7 +620,7 @@ main .wrap > picture > img { border-radius: var(--r-l); }
   :root { --m: 12px; --head: 72px; --g: 10px; --r-l: 24px; --r-m: 14px; }
   body { font-size: 16.500px; }
   body:not([data-page=commande], [data-page=projet]) { padding-bottom: 0; }
-  .crumbs, .lh, .sh, .buy, .detail > div:first-child { padding-inline: 6px; }
+  .crumbs, .lh, .sh, .buy, .form, .finder .q, .detail > div:first-child { padding-inline: 6px; }
   .pill { height: 56px; padding: 0 5px 0 18px; }
   .head .logo { height: 30px; }
   .tools .favl, .tools .cartl { display: none; }
@@ -658,7 +666,8 @@ main .wrap > picture > img { border-radius: var(--r-l); }
   .card :is(h2, h3) { font-size: 17px; }
   .card .ty, .card .ft { font-size: 14.500px; }
   .card .sw { font-size: 13.500px; }
-  .card .fav { top: 6px; right: 6px; } .card .cmp { top: 6px; right: auto; left: 6px; } .d3 { left: 8px; bottom: 8px; }
+  .card .fav { top: 6px; right: 6px; } .card .cmp { top: 6px; right: auto; left: 6px; } .d3 { left: 6px; bottom: 6px; height: 28px; padding: 0 10px; font-size: 13px; } .d3 .i { display: none; }
+  .recu > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .form fieldset { grid-template-columns: minmax(0, 1fr); }
   .ln { grid-template-columns: 96px minmax(0, 1fr); gap: 0 12px; padding: 10px; }
   .ln > a:first-child img { width: 96px; height: 96px; }

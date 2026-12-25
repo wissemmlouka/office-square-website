@@ -1,5 +1,7 @@
 import { buildMessage, countFor, emailError, formatPhone, imagesOf, lineLabel, matchFamily, matricule, norm, phoneError, search } from '../lib/logic';
 import type { Form, Sel } from '../lib/logic';
+import { cleEnvoi, envoyer, nombre, resume, texte, uuid } from '../lib/demande';
+import type { Client, Demande } from '../lib/demande';
 import { $, $$, cart, compare, data, demo, esc, fam, families, favs, icon, optText, page, pic, price, priceText, productUrl, resolve, say, toast } from './core';
 import { cardHtml } from './card';
 import { badges, cta, lineHtml, sumHtml, syncLines, wireLines } from './shop';
@@ -84,34 +86,78 @@ export function guide(root: HTMLElement) {
   li.forEach((x, i) => x.addEventListener('pointerenter', () => set(i, false)));
 }
 
-// ————— Envoi par WhatsApp ou e-mail —————
+// ————— Envoi : au back-office, ou par WhatsApp et e-mail —————
 type Out = { text: string; subject: string };
-function sendPanel(el: HTMLElement, get: () => Out | null, done: () => void) {
+type Envoi = { get: () => Out | null; demande: () => Demande; cle: string; ouvert: () => void; recue: (reference: string) => void; demo: (d: Demande) => void; refuse: (e: { champ: string; message: string }[]) => boolean };
+const RATE = {
+  incertain: 'Office Square n’a pas confirmé la réception. Vérifiez votre connexion et réessayez : la demande ne sera pas enregistrée deux fois.',
+  trop: 'Trop d’envois en peu de temps. Attendez une minute, puis réessayez.',
+  refus: 'La demande n’a pas pu être enregistrée. Envoyez-la par WhatsApp ou par e-mail, elle est déjà prête.',
+};
+function sendPanel(el: HTMLElement, o: Envoi) {
+  const alerte = (t: string) => { const a = $<HTMLElement>('[data-alerte]', el); if (a) { a.textContent = t; a.hidden = !t; } };
+  let occupe = false;
+  const site = async (b: HTMLElement) => {
+    if (occupe) return;
+    const d = o.demande();
+    if (!data.api) { o.demo(d); return; }
+    const corps = JSON.stringify(d), mot = $('span', b)!, avant = mot.textContent;
+    let memoire: Storage | null = null; try { memoire = sessionStorage; } catch { /* sans mémoire */ }
+    occupe = true; alerte(''); b.setAttribute('aria-busy', 'true'); mot.textContent = 'Envoi en cours'; say('Envoi en cours');
+    const r = await envoyer(data.api, corps, cleEnvoi(corps, memoire, `envoi-${o.cle}`, uuid));
+    occupe = false; b.removeAttribute('aria-busy'); mot.textContent = avant;
+    if (r.etat === 'recue') { try { memoire?.removeItem(`envoi-${o.cle}`); memoire?.removeItem(o.cle); } catch { /* rien */ } o.recue(r.reference); return; }
+    if (r.etat === 'champs') { if (!o.refuse(r.erreurs)) alerte(r.erreurs.map((e) => e.message).join(' ')); return; }
+    alerte(RATE[r.etat]); if (r.etat === 'incertain') mot.textContent = 'Réessayer';
+  };
   el.addEventListener('click', async (e) => {
     const t = (e.target as Element).closest<HTMLElement>('[data-send]');
     if (!t) return;
     e.preventDefault();
-    const m = get(); if (!m) return;
+    const m = o.get(); if (!m) return;
     const how = t.dataset.send!;
+    if (how === 'site') { await site(t); return; }
     const copy = async () => { try { await navigator.clipboard.writeText(m.text); return true; } catch { const d = $<HTMLDetailsElement>('#apercu')!; if (d.closest('[hidden]')) $<HTMLElement>('[data-back]')?.click(); d.open = true; const p = $('.preview', d)!; getSelection()?.selectAllChildren(p); p.focus(); toast('La copie est bloquée par le navigateur. Le texte est sélectionné : copiez-le à la main.'); return false; } };
     if (how === 'copie') { if (await copy()) toast('Message copié'); return; }
     const href = how === 'whatsapp' ? `https://wa.me/${data.wa}?text=${encodeURIComponent(m.text)}` : `mailto:${data.mail}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.text.replace(/\n/g, '\r\n'))}`;
     if (href.length > (how === 'whatsapp' ? 6000 : 1900)) { if (!(await copy())) return; toast('Longue liste : le message est copié, collez-le dans la conversation.'); window.open(how === 'whatsapp' ? `https://wa.me/${data.wa}` : `mailto:${data.mail}?subject=${encodeURIComponent(m.subject)}`, '_blank', 'noopener'); } else if (how === 'whatsapp') window.open(href, '_blank', 'noopener'); else location.href = href;
-    done();
+    o.ouvert();
   });
+}
+/** Maquette : la demande telle que le back-office la recevrait, sans rien envoyer. */
+const demoHtml = (d: Demande) => `<h2 tabindex="-1">Voici ce que le back-office recevra</h2><p>Ceci est une démonstration : rien n’a été envoyé ni enregistré. Une fois le back-office branché, ce bouton lui transmet la demande et le client reçoit une référence.</p><div class="apercu"><p class="apercu-t">${d.type === 'commande' ? 'Demande de commande' : 'Projet d’aménagement'}</p><dl class="recu">${resume(d).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v).replace(/\n/g, '<br>')}</dd></div>`).join('')}</dl><details><summary class="link">Voir les données techniques</summary><pre class="preview" tabindex="0">${esc(JSON.stringify(d, null, 2))}</pre></details></div><button class="btn" type="button" data-retour>Revenir à ma demande</button>`;
+const recueHtml = (reference: string, tel: string) => `<h2 tabindex="-1">Demande reçue</h2><p>Votre référence : <b>${esc(reference)}</b>. Un conseiller vous répond au ${esc(tel)}. Rien n’est engagé avant votre accord sur le prix et la livraison.</p><a class="btn" href="${page('/')}">Retour à l’accueil</a>`;
+/** Remplace le formulaire par un écran, et sait revenir en arrière. */
+function ecran(root: HTMLElement, cacher: HTMLElement[], html: string) {
+  const s = document.createElement('div'); s.className = 'empty'; s.innerHTML = html;
+  cacher.forEach((x) => (x.hidden = true)); root.append(s); $('h2', s)!.focus({ preventScroll: true }); window.scrollTo({ top: 0 });
+  $('[data-retour]', s)?.addEventListener('click', () => { s.remove(); cacher.forEach((x) => (x.hidden = false)); $<HTMLElement>('[data-send=site]', root)?.focus(); });
 }
 function wireForm(form: HTMLFormElement, rules: Record<string, (v: string) => string>) {
   const err = (n: string, msg: string) => { const i = form.elements.namedItem(n) as HTMLInputElement, e = document.getElementById('e-' + n)!; e.textContent = msg; e.hidden = !msg; i.setAttribute('aria-invalid', String(!!msg)); };
   const visible = (n: string) => { const i = form.elements.namedItem(n) as HTMLInputElement | null; return !!i && !i.closest('[hidden]'); };
   for (const n of Object.keys(rules)) { const i = form.elements.namedItem(n) as HTMLInputElement; i.addEventListener('blur', () => { if (i.value || i.getAttribute('aria-invalid') === 'true') err(n, rules[n](i.value)); }); i.addEventListener('input', () => { if (i.getAttribute('aria-invalid') === 'true') err(n, rules[n](i.value)); }); }
-  return () => {
-    const bad: [string, string][] = [];
-    for (const [n, f] of Object.entries(rules)) { const m = visible(n) ? f((form.elements.namedItem(n) as HTMLInputElement).value) : ''; err(n, m); if (m) bad.push([n, m]); }
+  const montrer = (bad: [string, string][], titre: string) => {
     const box = $('.errs', form)!; box.hidden = !bad.length;
-    if (bad.length) { box.innerHTML = `<p><b>${bad.length === 1 ? 'Il manque une information' : `Il manque ${bad.length} informations`}</b></p><ul>${bad.map(([n, m]) => `<li><a href="#f-${n}">${esc(m)}</a></li>`).join('')}</ul>`; (form.elements.namedItem(bad[0][0]) as HTMLElement).focus(); say(bad.map((b) => b[1]).join(' ')); }
+    if (bad.length) { box.innerHTML = `<p><b>${titre}</b></p><ul>${bad.map(([n, m]) => `<li><a href="#f-${n}">${esc(m)}</a></li>`).join('')}</ul>`; (form.elements.namedItem(bad[0][0]) as HTMLElement).focus(); say(bad.map((b) => b[1]).join(' ')); }
     return !bad.length;
   };
+  return {
+    check: () => {
+      const bad: [string, string][] = [];
+      for (const [n, f] of Object.entries(rules)) { const m = visible(n) ? f((form.elements.namedItem(n) as HTMLInputElement).value) : ''; err(n, m); if (m) bad.push([n, m]); }
+      return montrer(bad, bad.length > 1 ? `${bad.length} informations à compléter` : 'Une information à compléter');
+    },
+    /** Champs refusés par le back-office. Faux si aucun ne correspond à un champ visible. */
+    refuse: (l: { champ: string; message: string }[]) => {
+      const bad = l.map((e) => [CHAMPS[e.champ] ?? '', e.message] as [string, string]).filter(([n]) => n && visible(n) && document.getElementById('e-' + n));
+      if (!bad.length || bad.length < l.length) return false;
+      bad.forEach(([n, m]) => err(n, m)); montrer(bad, bad.length > 1 ? 'Des informations sont à corriger' : 'Une information est à corriger'); return true;
+    },
+  };
 }
+/** Champ du contrat → champ du formulaire. */
+const CHAMPS: Record<string, string> = { 'client.nom': 'nom', 'client.telephone': 'tel', 'client.email': 'email', 'client.societe': 'societe', 'client.matriculeFiscal': 'matricule', 'reception.gouvernorat': 'gouvernorat', 'reception.ville': 'ville', 'reception.adresse': 'adresse', 'reception.dateSouhaitee': 'date', 'projet.postes': 'postes', 'projet.surface': 'surface', 'projet.ville': 'ville', message: 'message' };
 const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10); };
 const need = (t: string) => (v: string) => (v.trim() ? '' : t);
 const keep = (form: HTMLFormElement, key: string) => {
@@ -130,7 +176,7 @@ export function checkout(root: HTMLElement) {
   };
   const v = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement | RadioNodeList | null)?.value ?? '').trim();
   const toggles = () => { $$('[data-if]', form).forEach((x) => { const [n, val] = x.dataset.if!.split('='); x.hidden = v(n) !== val; }); };
-  const check = wireForm(form, {
+  const { check, refuse } = wireForm(form, {
     nom: need('Indiquez votre nom.'), tel: phoneError, email: (x) => emailError(x), societe: need('Indiquez le nom de l’entreprise.'),
     date: (x) => (x && x < today() ? 'Choisissez une date à venir.' : ''),
     gouvernorat: need('Choisissez un gouvernorat.'), ville: need('Indiquez la ville ou la délégation.'),
@@ -144,17 +190,29 @@ export function checkout(root: HTMLElement) {
   }, { maquette: data.maquette === '1' });
   const prev = $('.preview', root)!, refresh = () => { toggles(); prev.textContent = message(); };
   form.addEventListener('input', refresh); form.addEventListener('change', refresh);
-  form.addEventListener('submit', (e) => { e.preventDefault(); $<HTMLElement>('[data-send=whatsapp]', root)!.click(); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); if (!e.submitter) $<HTMLElement>('[data-send=site], [data-send=whatsapp]', root)!.click(); });
   let sent = false;
   const sync = () => { if (sent) return; if (!cart.all().length) { root.innerHTML = emptyCart(); return; } drawSum(); refresh(); };
   sync(); for (const ev of ['os:panier', 'os:demo-prix']) document.addEventListener(ev, sync);
   window.addEventListener('storage', sync); window.addEventListener('pageshow', (e) => { if (e.persisted) sync(); });
   const after = $('[data-after]', root)!;
-  sendPanel(root, () => { if (!cart.all().length) { sync(); return null; } if (!check()) return null; refresh(); return { text: message(), subject: v('type') === 'entreprise' ? `Demande de prix, ${v('societe')}` : `Demande de prix, ${v('nom')}` }; }, () => {
-    form.hidden = true; $('.cartp > aside', root)!.hidden = true; after.hidden = false; $('h2', after)!.focus(); window.scrollTo({ top: 0 });
+  const entreprise = () => v('type') === 'entreprise', livre = () => v('mode') === 'livraison';
+  const demande = (): Demande => ({
+    type: 'commande', version: 1, maquette: data.maquette === '1',
+    client: { type: v('type') as Client['type'], nom: v('nom'), telephone: formatPhone(v('tel')), email: texte(v('email')), societe: entreprise() ? texte(v('societe')) : null, matriculeFiscal: entreprise() ? texte(matricule(v('matricule')).value) : null },
+    lignes: cart.all().map((x) => { const { f, r, c, p, q } = resolve(x); return { reference: r.r, produit: lineLabel(f, r, c?.n ?? ''), coloris: c?.n ?? null, quantite: q, note: texte(x.note ?? ''), prixAffiche: demo.on() ? null : p }; }),
+    reception: { mode: v('mode') as Form['mode'], gouvernorat: livre() ? texte(v('gouvernorat')) : null, ville: livre() ? texte(v('ville')) : null, adresse: livre() ? texte(v('adresse')) : null, dateSouhaitee: texte(v('date')) },
+    message: texte(v('message')), siteWeb: v('siteWeb'),
+  });
+  const cartp = $<HTMLElement>('.cartp', root)!, titre = $<HTMLElement>('main .lh')!;
+  sendPanel(root, { cle: 'commande', demande, refuse,
+    get: () => { if (!cart.all().length) { sync(); return null; } if (!check()) return null; refresh(); return { text: message(), subject: entreprise() ? `Demande de prix, ${v('societe')}` : `Demande de prix, ${v('nom')}` }; },
+    demo: (d) => ecran(root, [cartp, titre], demoHtml(d)),
+    recue: (reference) => { sent = true; const tel = formatPhone(v('tel')); cart.save([]); badges(); ecran(root, [cartp, titre], recueHtml(reference, tel)); },
+    ouvert: () => { form.hidden = true; $('.cartp > aside', root)!.hidden = true; after.hidden = false; titre.hidden = true; $('h2', after)!.focus(); window.scrollTo({ top: 0 }); },
   });
   $('[data-yes]', after)!.addEventListener('click', () => { sent = true; cart.save([]); try { sessionStorage.removeItem('commande'); } catch { /* rien */ } after.innerHTML = `<h2>C’est transmis</h2><p>Vous trouverez votre message dans WhatsApp ou dans vos e-mails envoyés. Office Square vous répond pendant les heures d’ouverture, du lundi au samedi.</p><a class="btn" href="${page('/')}">Retour à l’accueil</a>`; badges(); say('Panier vidé'); });
-  $('[data-back]', after)!.addEventListener('click', () => { after.hidden = true; form.hidden = false; $('.cartp > aside', root)!.hidden = false; });
+  $('[data-back]', after)!.addEventListener('click', () => { after.hidden = true; titre.hidden = false; form.hidden = false; $('.cartp > aside', root)!.hidden = false; });
   void icon; void price;
 }
 
@@ -163,9 +221,21 @@ export function project(root: HTMLElement) {
   const form = $<HTMLFormElement>('form', root)!;
   keep(form, 'projet');
   const v = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement | RadioNodeList | null)?.value ?? '').trim();
-  const check = wireForm(form, { nom: need('Indiquez votre nom.'), tel: phoneError, email: (x) => emailError(x), postes: count, surface: count });
+  const { check, refuse } = wireForm(form, { nom: need('Indiquez votre nom.'), tel: phoneError, email: (x) => emailError(x), postes: count, surface: count });
   const text = () => ['Bonjour Office Square,', '', 'Je souhaite présenter un projet d’aménagement.', '', `Type d’espace : ${v('espace')}`, v('postes') && `Nombre de postes : ${v('postes')}`, v('surface') && `Surface : ${v('surface')} m²`, v('ville') && `Ville : ${v('ville')}`, `Besoins : ${$$<HTMLInputElement>('input[name=besoin]:checked', form).map((i) => i.value).join(', ') || 'à définir ensemble'}`, v('message') && `\n${v('message')}`, '', `Contact : ${[v('nom'), v('societe'), formatPhone(v('tel')), v('email')].filter(Boolean).join(', ')}`, 'Je peux joindre un plan dans cette conversation.', data.maquette === '1' && '\n(Message préparé avec la maquette du nouveau site)'].filter((x) => x !== false && x !== '' || x === '').filter((x) => typeof x === 'string').join('\n').replace(/\n{3,}/g, '\n\n');
   const prev = $('.preview', root)!, refresh = () => (prev.textContent = text());
-  form.addEventListener('input', refresh); form.addEventListener('submit', (e) => { e.preventDefault(); $<HTMLElement>('[data-send=whatsapp]', root)!.click(); }); refresh();
-  sendPanel(root, () => (check() ? { text: text(), subject: `Projet d’aménagement, ${v('societe') || v('nom')}` } : null), () => toast('Message prêt. Joignez votre plan, puis appuyez sur Envoyer.'));
+  form.addEventListener('input', refresh); form.addEventListener('submit', (e) => { e.preventDefault(); if (!e.submitter) $<HTMLElement>('[data-send=site], [data-send=whatsapp]', root)!.click(); }); refresh();
+  const demande = (): Demande => ({
+    type: 'projet', version: 1, maquette: data.maquette === '1',
+    client: { type: v('societe') ? 'entreprise' : 'particulier', nom: v('nom'), telephone: formatPhone(v('tel')), email: texte(v('email')), societe: texte(v('societe')), matriculeFiscal: null },
+    projet: { espace: v('espace'), besoins: $$<HTMLInputElement>('input[name=besoin]:checked', form).map((i) => i.value), postes: nombre(v('postes')), surface: nombre(v('surface')), ville: texte(v('ville')) },
+    message: texte(v('message')), siteWeb: v('siteWeb'),
+  });
+  const cacher = [$<HTMLElement>('.finder', root) ?? form, $<HTMLElement>('main .lh')!];
+  sendPanel(root, { cle: 'projet', demande, refuse,
+    get: () => (check() ? { text: text(), subject: `Projet d’aménagement, ${v('societe') || v('nom')}` } : null),
+    demo: (d) => ecran(root, cacher, demoHtml(d)),
+    recue: (reference) => { const tel = formatPhone(v('tel')); form.reset(); ecran(root, cacher, recueHtml(reference, tel)); },
+    ouvert: () => toast('Message prêt. Joignez votre plan, puis appuyez sur Envoyer.'),
+  });
 }
