@@ -19,7 +19,7 @@ const carte = liste.map((a, i) => ({ ...a, i, sigle: sigle(a.nom), fond: teinte[
 <section class="block wrap" aria-labelledby={id} data-avis>
   <div class="sh"><h2 id={id}>Témoignages clients</h2>{liste.length > 3 && <button class="link" type="button" data-tous>Lire les {liste.length} avis</button>}</div>
   <div class="avis">
-    <div class="note"><Img id="3874" alt="" sizes="(min-width:1000px) 340px, 100vw" pos="50% 100%" />
+    <div class="note"><Img id="3874" alt="" sizes="(min-width:1000px) 22vw, 100vw" pos="50% 100%" />
       <div><p class="moy"><b>{fr(moyenne, 1)}</b><span>sur 5</span></p><p class="etoiles" style={`--n:${moyenne}`} aria-hidden="true"></p><p>{vrais.length > 1 ? `Moyenne de ${vrais.length} avis clients` : '1 avis client'}</p></div>
     </div>
     <Rangee nom="Avis clients" pas="Avis" class="lus">{carte.map((a) => <figure>

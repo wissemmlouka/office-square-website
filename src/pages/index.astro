@@ -88,10 +88,10 @@ const store = { '@context': 'https://schema.org', '@type': 'FurnitureStore', nam
     <div class="rail">{start.slice(0, 4).map((f) => <Card f={f} />)}</div>
   </section>
 
-  <section class="block" aria-labelledby="h-3d" data-voir>
-    <div class="sh wrap"><div><h2 id="h-3d">Regardez-le avant de choisir</h2><p data-mot>{n3d} produits se tournent en 3D, sous tous les angles.</p></div>
+  <section class="block wrap" aria-labelledby="h-3d" data-voir>
+    <div class="sh"><div><h2 id="h-3d">Regardez-le avant de choisir</h2><p data-mot>{n3d} produits se tournent en 3D, sous tous les angles.</p></div>
       <div class="seg" role="radiogroup" aria-label="Présentation"><label><input type="radio" name="voir" value="3d" checked /><span><Icon name="cube" />Vue 3D</span></label><label><input type="radio" name="voir" value="video" /><span><Icon name="film" />Vidéo</span></label></div></div>
-    <Rangee rail="3d" nom="Produits en 3D" pas="Produits" class="defile">{tourner.map(({ f, m, c }) => <a href={url(`/produit/${f.slug}/#3d`)} style={`--champ:${c}${/^(poste|bureau|coral)/.test(m) ? ';--z:1.32' : ''}`}><img src={`${base}3d/vignettes/${m}-480.webp`} srcset={`${base}3d/vignettes/${m}-480.webp 480w, ${base}3d/vignettes/${m}-900.webp 900w`} sizes="(min-width:700px) 300px, 66vw" width="900" height="900" alt="" loading="lazy" /><span><b>{f.name}</b><i class="rond" aria-hidden="true"><Icon name="cube" /></i></span></a>)}</Rangee>
+    <Rangee rail="3d" nom="Produits en 3D" pas="Produits" class="defile">{tourner.map(({ f, m, c }) => <a href={url(`/produit/${f.slug}/#3d`)} style={`--champ:${c}${/^(poste|bureau|coral)/.test(m) ? ';--z:1.32' : ''}`}><img src={`${base}3d/vignettes/${m}-480.webp`} srcset={`${base}3d/vignettes/${m}-480.webp 480w, ${base}3d/vignettes/${m}-900.webp 900w`} sizes="(min-width:1000px) 23vw, (min-width:700px) 36vw, 72vw" width="900" height="900" alt="" loading="lazy" /><span><b>{f.name}</b><i class="rond" aria-hidden="true"><Icon name="cube" /></i></span></a>)}</Rangee>
     <Rangee rail="video" nom="Produits en vidéo" pas="Vidéos" class="defile clips" hidden>{Object.entries(VIDEOS).map(([s, v]) => <a href={url(`/produit/${s}/#video`)}><img src={`${base}videos/${v.affiche}`} width={v.l} height={v.h} alt="" loading="lazy" /><i class="verre">{duree(v.s)}</i><span><b>{family(s)!.name}</b><i class="rond" aria-hidden="true"><Icon name="lire" /></i></span></a>)}</Rangee>
   </section>
 

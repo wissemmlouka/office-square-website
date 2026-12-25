@@ -17,7 +17,7 @@ const marques = liste.map((p) => {
   <div class="sh"><div><h2 id={id}>Nos partenaires</h2><p>Des marques européennes spécialisées dans le mobilier de bureau professionnel.</p></div>{liste.length > 6 && <button class="link" type="button" data-toutes>Voir les {liste.length} marques</button>}</div>
   <Rangee nom="Marques partenaires" pas="Marques" class="marques" liste>{marques.map((p) => { const T = p.href ? 'a' : 'div'; return (
     <li><T class="mq" href={p.href}>
-      <div class:list={['ph', p.fond && 'seul']} style={p.fond ? `--champ:${p.fond}` : undefined}>{p.photo && <Img id={p.photo} alt={p.alt ?? ''} sizes="(min-width:1000px) 330px, (min-width:700px) 40vw, 74vw" max={960} pos={p.pos} />}{p.exemple && <span class="ex">Exemple</span>}</div>
+      <div class:list={['ph', p.fond && 'seul']} style={p.fond ? `--champ:${p.fond}` : undefined}>{p.photo && <Img id={p.photo} alt={p.alt ?? ''} sizes="(min-width:1000px) 23vw, (min-width:700px) 40vw, 74vw" pos={p.pos} />}{p.exemple && <span class="ex">Exemple</span>}</div>
       <div class="pied">{p.logo ? <img src={`${base}marques/${p.logo}`} width={p.l} height={p.h} alt={p.nom} loading="lazy" style={`--t:${p.taille ?? 32}px`} /> : <b>{p.nom}</b>}{p.n > 0 && <span>{p.n > 1 ? `${p.n} modèles` : '1 modèle'}</span>}{p.href && <Icon name="right" />}</div>
     </T></li>); })}</Rangee>
   {liste.length > 6 && <dialog id="toutes-marques" class="grand" aria-labelledby="tm-t">

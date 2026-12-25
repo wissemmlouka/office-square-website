@@ -212,6 +212,12 @@ test('rangées : flèches, glisser à la souris, avis entier, listes complètes'
   await page.getByRole('button', { name: 'Lire les 14 avis' }).click(); await expect(page.locator('#tous-avis figure')).toHaveCount(14);
 });
 
+for (const width of [1280, 1920]) test(`accueil : toutes les sections ont la même largeur (${width})`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 }); await page.goto('/');
+  const l = await page.locator('main > section').evaluateAll((e) => [...new Set(e.map((x) => { const r = (x.querySelector('.rangee, .plan, .duel, .compo, .booth, .salle, .steps, .duo, .rail') ?? x).getBoundingClientRect(); return x.matches('[data-avis]') ? '' : `${Math.round(r.left)} ${Math.round(r.right)}`; }).filter(Boolean))]);
+  expect(l).toHaveLength(1); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+});
+
 test('contenu fictif : toujours signalé, jamais compté dans la note', async ({ page }) => {
   await page.goto('/'); await expect(page.locator('.lus figure')).toHaveCount(14); await expect(page.locator('.lus .ex')).toHaveCount(12); await expect(page.locator('.marques li')).toHaveCount(15); await expect(page.locator('.marques .ex')).toHaveCount(12);
   await expect(page.locator('.note')).toContainText('Moyenne de 2 avis clients'); await expect(page.locator('.proto')).toHaveCount(0);
