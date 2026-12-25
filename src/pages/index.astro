@@ -4,7 +4,7 @@ import Img from '../components/Img.astro';
 import Card from '../components/Card.astro';
 import { config } from '../config';
 import { families, family, inCategory } from '../data/catalogue';
-import { url } from '../data/images';
+import { base, url } from '../data/images';
 const total = families.reduce((s, f) => s + new Set(f.refs.map((r) => r.old)).size, 0);
 const rooms = [
   { t: 'Sièges', n: `${inCategory('sieges').length} modèles`, h: '/sieges/', i: 'h-ballet', a: 'Sièges Ballet autour d’un poste de travail', pos: '50% 80%' },
@@ -17,7 +17,7 @@ const rooms = [
 const toggles = [['tete', 'Appui-tête'], ['bras', 'Accoudoirs 4D'], ['lomb', 'Lombaires réglables'], ['coulisse', 'Assise coulissante'], ['claire', 'Structure claire']];
 const start = inCategory('sieges', 'travail').filter((f) => f.refs.some((r) => ({ ...f.facets, ...r.facets }).bras === '4D'));
 const chairs = ['rhea', 'seagull', 'arno', 'dolphin'].map((s) => family(s)!);
-const store = { '@context': 'https://schema.org', '@type': 'FurnitureStore', name: config.name, url: config.site, telephone: config.phone, email: config.email, address: { '@type': 'PostalAddress', streetAddress: 'Route de La Marsa, à côté de l’école américaine', addressLocality: 'Tunis', addressCountry: 'TN' }, openingHours: config.hours.map((h) => h.schema), parentOrganization: { '@type': 'Organization', name: 'Groupe Hammami' }, sameAs: config.social.map((s) => s.url) };
+const store = { '@context': 'https://schema.org', '@type': 'FurnitureStore', name: config.name, url: new URL(base, config.site).href, telephone: config.phone, email: config.email, address: { '@type': 'PostalAddress', streetAddress: 'Route de La Marsa, à côté de l’école américaine', addressLocality: 'Tunis', addressCountry: 'TN' }, openingHours: config.hours.map((h) => h.schema), parentOrganization: { '@type': 'Organization', name: 'Groupe Hammami' }, sameAs: config.social.map((s) => s.url) };
 ---
 <Base title="Office Square, mobilier de bureau en Tunisie" description="Sièges ergonomiques, bureaux, tables de réunion et rangements. Composez votre poste, ajoutez au panier et recevez votre prix. Showroom Route de La Marsa, Tunis." page="accueil" image="h-ballet-1000" jsonld={[store]}>
   <section class="hero wrap">

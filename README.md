@@ -8,6 +8,10 @@ Façade de boutique en ligne : 141 pages, sans serveur ni base de données. Le p
 - **Pour développer** (Node 22) : `npm install`, puis `npm run dev`.
 - **Pour publier** : `npm run build`, puis mettre le dossier `dist/` sur n'importe quel hébergement de fichiers.
 
+## En ligne
+
+Chaque envoi sur `main` publie la maquette sur https://wissemmlouka.github.io/office-square-website/ (`.github/workflows/publier.yml`, branche `gh-pages`). Elle garde le bandeau « Maquette » et demande aux moteurs de recherche de ne pas l'indexer.
+
 ## Ce qui se change facilement
 
 | Quoi | Où |
