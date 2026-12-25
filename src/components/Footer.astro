@@ -3,9 +3,12 @@ import { config } from '../config';
 import { categories } from '../data/categories';
 import { url } from '../data/images';
 import Logo from './Logo.astro';
+import Icon from './Icon.astro';
 ---
 <footer class="foot"><div class="wrap">
-  <p class="grand">Bien travailler commence par bien s’installer.</p>
+  <div class="appel"><p class="grand">Parlons de votre espace.</p>
+    <div><a class="btn" href={url('/projet/')}>Présenter un projet</a><a class="btn" href={`https://wa.me/${config.whatsapp}?text=${encodeURIComponent('Bonjour, je souhaite un conseil pour mon espace.')}`} rel="noopener"><Icon name="whatsapp" />WhatsApp</a></div>
+  </div>
   <div>
     <Logo stacked />
   </div>

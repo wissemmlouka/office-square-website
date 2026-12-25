@@ -24,7 +24,9 @@ async function analyse(file) {
   const corners = [px(4, 4), px(w - 5, 4), px(4, h - 5), px(w - 5, h - 5)];
   const bright = corners.every((c) => Math.min(...c) > 222);
   const spread = Math.max(...[0, 1, 2].map((k) => Math.max(...corners.map((c) => c[k])) - Math.min(...corners.map((c) => c[k]))));
-  const bg = [0, 1, 2].map((k) => Math.round(corners.reduce((s, c) => s + c[k], 0) / 4));
+  // Couleur médiane des bords gauche et droit : c'est là que la photo rejoint le fond de la page.
+  const bords = Array.from({ length: h }, (_, y) => [0, 1, 2, 3, w - 4, w - 3, w - 2, w - 1].map((x) => px(x, y))).flat();
+  const bg = [0, 1, 2].map((k) => bords.map((c) => c[k]).sort((a, b) => a - b)[bords.length >> 1]);
   const packshot = bright && spread < 22;
   let box = null;
   if (packshot) {

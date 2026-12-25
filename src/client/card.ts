@@ -8,7 +8,7 @@ export function cardHtml(f: CFamily, o: { r?: CRef; c?: CColour; sizes?: string;
   const two = isPack(id) ? [...f.v, ...imagesOf(r, o.c).slice(1)][0] : undefined;
   const cols = new Map(f.r.flatMap((x) => x.c.map((c) => [c.n, c.h] as const)));
   const sizes = o.sizes ?? '(min-width:1000px) 25vw, (min-width:700px) 33vw, 50vw';
-  return `<article class="card" data-s="${f.s}"><div class="im">${pic(id, '', sizes, { max: 1000 })}${two ? pic(two, '', sizes, { cls: 'two', max: 1000 }) : ''}${f.r.some((x) => x.m) ? `<span class="d3">${icon('cube')}3D</span>` : ''}</div>
+  return `<article class="card" data-s="${f.s}"><div class="im${isPack(id) ? ' pk' : ''}">${pic(id, '', sizes, { max: 1000 })}${two ? pic(two, '', sizes, { cls: 'two', max: 1000 }) : ''}${f.r.some((x) => x.m) ? `<span class="d3">${icon('cube')}3D</span>` : ''}</div>
 <button class="cmp" type="button" data-cmp="${f.s}" aria-pressed="${compare.has(f.s)}" aria-label="Comparer ${esc(f.n)}">${icon('compare')}</button>
 <button class="fav" type="button" data-fav="${f.s}" aria-pressed="${favs.has(f.s)}" aria-label="Ajouter ${esc(f.n)} aux favoris">${icon('heart')}</button>
 <div class="in"><h3><a href="${productUrl(f, r, o.c)}">${esc(f.n)}</a></h3><p class="ty">${esc(LISTED.has(f.c) ? f.l.replace(/\.$/, '') : r.d ?? f.t)}</p>

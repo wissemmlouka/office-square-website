@@ -24,14 +24,14 @@ export function product(root: HTMLElement) {
   const label = () => lineLabel(f, st.r, st.c?.n ?? '');
   const show = (i: number) => {
     const l = imgs(); cur = Math.min(i, l.length - 1); const id = l[cur], pack = isPack(id);
-    stage.classList.toggle('scene', !pack); stage.style.background = pack ? OS.i[id][5] : '';
+    stage.classList.toggle('scene', !pack);
     stage.innerHTML = `${pic(id, `${label()}, vue ${cur + 1}`, '(min-width:1000px) 60vw, 100vw', { eager: true })}<button class="zoom" type="button" aria-label="Agrandir la photo"></button>${f.v.includes(id) && !imagesOf(st.r, st.c).includes(id) ? '<p class="cap verre">Photo d’ambiance de la gamme</p>' : ''}`;
     $$('button', thumbs).forEach((b, k) => b.setAttribute('aria-current', String(k === cur)));
   };
   const gallery = () => {
     const l = imgs();
     thumbs.hidden = l.length < 2;
-    thumbs.innerHTML = l.map((id, i) => `<button type="button" aria-label="Photo ${i + 1} sur ${l.length}">${pic(id, '', '84px', { max: 480 })}</button>`).join('');
+    thumbs.innerHTML = l.map((id, i) => `<button type="button"${isPack(id) ? ' class="pk"' : ''} aria-label="Photo ${i + 1} sur ${l.length}">${pic(id, '', '84px', { max: 480 })}</button>`).join('');
     show(0);
   };
   const text = () => {

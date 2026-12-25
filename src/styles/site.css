@@ -192,7 +192,7 @@ label.chip:has(:focus-visible) { outline: 3px solid var(--petrol); outline-offse
 .etude h1 { font-size: clamp(44px, 6.3vw, 104px); }
 .etude .txt p { font-size: clamp(18px, 1.4vw, 21px); max-width: 32ch; line-height: 1.4; }
 .acts { display: flex; flex-wrap: wrap; gap: 10px; }
-.etude .v3d { position: absolute; right: 2vw; top: 50%; height: 104%; aspect-ratio: 1; max-width: 66%; translate: 0 -54%; }
+.etude .v3d { position: absolute; right: 2vw; top: 50%; height: min(104%, 64vw); aspect-ratio: 1; translate: 0 -54%; }
 .etude .astuce { position: absolute; z-index: 1; right: 24px; top: 24px; }
 .dock { position: absolute; z-index: 2; right: 24px; bottom: 24px; display: flex; align-items: center; gap: 12px; padding: 7px; border-radius: 99px; }
 .dock .seg { background: none; padding: 0; }
@@ -306,6 +306,8 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .card { position: relative; display: flex; flex-direction: column; }
 .card .im { position: relative; overflow: hidden; background: var(--sol); aspect-ratio: 1; border-radius: 24px; }
 .card .im img { width: 100%; height: 100%; object-fit: cover; }
+.card .im.pk { isolation: isolate; }
+.card .im.pk > picture:first-child img { mix-blend-mode: multiply; }
 .card .im .two { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
 .card .im .two img { transform: scale(1.04); transition: transform .8s var(--ease); }
 @media (hover: hover) { .card .im:has(.two img):hover .two { opacity: 1; } .card .im:hover .two img { transform: none; } }
@@ -349,6 +351,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .lh .chips { margin-top: 10px; }
 .shop > div:last-child { min-width: 0; }
 .fbar { position: sticky; top: calc(var(--head) - 2px); z-index: 12; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding-block: 10px; margin-bottom: 14px; background: var(--paper); }
+.fbar::before { content: ''; position: absolute; inset: auto 0 100%; height: 26px; background: var(--paper); }
 .fbar .filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .fd { position: relative; }
 .fd summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 14px 8px 18px; border-radius: 99px; background: var(--sol); font-size: 16px; font-weight: 520; cursor: pointer; transition: background .15s; user-select: none; }
@@ -385,6 +388,11 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .gal .stage { position: relative; background: var(--sol); height: clamp(440px, calc(100dvh - var(--head) - 170px), 860px); border-radius: var(--r-l); overflow: hidden; view-transition-name: produit; }
 .gal .stage > picture, .gal .stage > picture img { width: 100%; height: 100%; }
 .gal .stage > picture img { object-fit: contain; }
+.gal .stage:not(.scene) { isolation: isolate; }
+.gal .stage:not(.scene) > picture { display: grid; grid-template: minmax(0, 100%) / minmax(0, 100%); place-items: center; mix-blend-mode: multiply; }
+/* Les bords de la photo se fondent dans le fond, sans couper le produit. */
+.gal .stage:not(.scene) > picture img { width: auto; height: auto; max-width: 100%; max-height: 100%; grid-area: 1 / 1; --f: transparent, #000 5% 95%, transparent; mask: linear-gradient(90deg, var(--f)), linear-gradient(var(--f)); mask-composite: intersect; }
+.thumbs .pk img { mix-blend-mode: multiply; }
 .gal .stage.scene > picture img { object-fit: cover; }
 .gal .stage button.zoom { position: absolute; inset: 0; width: 100%; height: 100%; cursor: zoom-in; border-radius: var(--r-l); outline-offset: -6px; }
 .gal .cap { position: absolute; left: 16px; bottom: 16px; padding: 7px 14px; border-radius: 99px; font-size: 14px; max-width: none; }
@@ -476,6 +484,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 :is(.sum, #cart) dl div { display: flex; justify-content: space-between; gap: 16px; }
 .sum dd { font-weight: 580; text-align: right; }
 .empty { background: var(--sol); border-radius: var(--r-l); padding: clamp(28px, 5vw, 72px); display: grid; gap: 18px; justify-items: start; }
+[data-root] > .empty { margin-top: 12px; }
 .empty .chip { background: #fff; }
 .form { display: grid; gap: 44px; }
 .form fieldset { border: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px var(--g); }
@@ -569,7 +578,12 @@ main .wrap > picture > img { border-radius: var(--r-l); }
 /* Pied de page */
 .foot { background: var(--ink); color: #fff; margin: clamp(80px, 11vw, 168px) 12px 12px; border-radius: 36px; padding-block: clamp(40px, 5vw, 80px) 32px; }
 .foot .wrap { display: grid; grid-template-columns: 1.500fr repeat(3, 1fr); gap: 40px; width: min(1500px, 100% - 2 * clamp(24px, 4vw, 64px)); }
-.foot .grand { grid-column: 1 / -1; font-size: clamp(40px, 7.400vw, 124px); font-weight: 540; letter-spacing: -.055em; line-height: .95; max-width: 13em; margin-bottom: clamp(24px, 5vw, 80px); color: #fff; text-wrap: balance; }
+.foot .appel { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px 40px; margin-bottom: clamp(24px, 5vw, 80px); }
+.foot .appel > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.foot .btn { background: #fff; color: var(--ink); min-height: 52px; }
+.foot .btn + .btn { background: #26292d; color: #fff; }
+.foot .btn:hover { background: var(--rhea); color: var(--ink); text-decoration: none; }
+.foot .grand { font-size: clamp(40px, 7.400vw, 124px); font-weight: 540; letter-spacing: -.055em; line-height: .95; max-width: 13em; color: #fff; text-wrap: balance; }
 .foot .logo { width: 116px; }
 .foot h2 { font-size: 17px; letter-spacing: 0; line-height: 1.4; margin-bottom: 8px; }
 .foot a { text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; }
@@ -614,7 +628,8 @@ main .wrap > picture > img { border-radius: var(--r-l); }
   .rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rail .card:nth-child(4) { display: none; }
   .gal .stage, .vue3 { height: min(78vw, 640px); }
-  .etude .txt { width: 62%; }
+  .etude .txt { width: 62%; bottom: 106px; }
+  .dock { right: auto; left: clamp(28px, 4vw, 64px); }
 }
 @media (max-width: 700px) {
   :root { --m: 12px; --head: 72px; --g: 10px; --r-l: 24px; --r-m: 14px; }
@@ -673,7 +688,9 @@ main .wrap > picture > img { border-radius: var(--r-l); }
   .ln > a:first-child img { width: 96px; height: 96px; }
   .spec { padding: 6px 18px; }
   .spec th { width: 38%; }
-  .foot .wrap { grid-template-columns: 1fr; gap: 28px; }
+  .foot .wrap { grid-template-columns: 1fr 1fr; gap: 28px 20px; } .foot .wrap > div:nth-child(2), .foot .wrap > div:nth-child(5) { grid-column: 1 / -1; }
+  .envoi { justify-items: stretch; } .envoi .btn.grand { width: 100%; }
+  .envoi details, .envoi .ou { justify-self: start; }
   .thumbs button { width: 68px; height: 68px; }
   .gal .stage, .vue3 { height: 104vw; max-height: 66svh; }
   .outils { right: 10px; bottom: 74px; }

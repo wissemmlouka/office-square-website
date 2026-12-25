@@ -18,7 +18,7 @@ const p = f.refs.map((x) => priceOf(x.ref)).filter((x): x is number => x != null
 const packshot = meta(main).kind === 'pack';
 ---
 <article class="card" data-s={f.slug}>
-  <div class="im">
+  <div class:list={['im', packshot && 'pk']}>
     <Img id={main} alt="" sizes={sizes} eager={eager} max={1000} />
     {second && packshot && <Img id={second} alt="" class="two" sizes={sizes} max={1000} />}
     {f.refs.some((x) => TROIS[x.ref]) && <span class="d3"><Icon name="cube" />3D</span>}
