@@ -19,6 +19,19 @@ V1 : branche `main`, étiquette `V1`. V2 : branche `v2` (nouvelle interface, vue
 
 Chaque envoi sur `v2` met à jour le dossier `v2/` de la branche `gh-pages`, sans toucher à la V1 (`.github/workflows/publier.yml`). Attention : le workflow de la V1, sur `main`, vide toute la branche `gh-pages`. Après un envoi sur `main`, relancer celui de `v2`. La maquette garde le bandeau « Maquette » et demande aux moteurs de recherche de ne pas l'indexer.
 
+### Adresse sans « github » : Cloudflare Pages
+
+Créer un projet Pages relié à ce dépôt, avec ces réglages (aucune variable à ajouter) :
+
+| Réglage | Valeur |
+| --- | --- |
+| Project name | `office-square-demo`, qui donne `https://office-square-demo.pages.dev` si le nom est libre |
+| Production branch | `v2` |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+
+Chaque envoi sur `v2` met ensuite cette adresse à jour. Le site y est à la racine, sans sous-dossier. Pour une adresse à soi, ajouter le domaine dans « Custom domains » et la variable `PUBLIC_SITE_URL`.
+
 ## Ce qui se change facilement
 
 | Quoi | Où |
