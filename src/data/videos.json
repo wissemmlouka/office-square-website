@@ -1,4 +1,49 @@
 {
+  "cabine-silen": {
+    "src": "cabine-silen.mp4",
+    "affiche": "cabine-silen.webp",
+    "l": 1280,
+    "h": 720,
+    "s": 88.9,
+    "note": "Film du fabricant, Silen. Équipements et finitions à confirmer avec un conseiller.",
+    "etapes": [
+      {
+        "t": 0,
+        "n": "La cabine",
+        "p": "Silen Space 1.5, installée dans un bureau."
+      },
+      {
+        "t": 10.6,
+        "n": "Tablette",
+        "p": "Un bouton la monte ou la descend, pour travailler assis ou debout."
+      },
+      {
+        "t": 16.9,
+        "n": "Au travail",
+        "p": "Assis à l’intérieur, porte fermée."
+      },
+      {
+        "t": 26.5,
+        "n": "Air et lumière",
+        "p": "L’écran règle la ventilation et l’éclairage."
+      },
+      {
+        "t": 37.9,
+        "n": "Déplacer",
+        "p": "Elle se pousse d’une pièce à l’autre."
+      },
+      {
+        "t": 52.7,
+        "n": "Couleurs",
+        "p": "Plusieurs finitions existent chez le fabricant."
+      },
+      {
+        "t": 79,
+        "n": "Vue d’ensemble",
+        "p": "La cabine dans l’open space."
+      }
+    ]
+  },
   "rhea": {
     "src": "rhea.mp4",
     "affiche": "rhea.webp",
@@ -41,36 +86,6 @@
         "t": 19.6,
         "n": "En équipe",
         "p": "Le même siège dans un bureau partagé."
-      }
-    ]
-  },
-  "cabine-silen": {
-    "src": "cabine-silen.mp4",
-    "affiche": "cabine-silen.webp",
-    "l": 1280,
-    "h": 960,
-    "s": 17.8,
-    "note": "Film d’exemple, monté avec les photos de la gamme.",
-    "etapes": [
-      {
-        "t": 0,
-        "n": "Dans l’open space",
-        "p": "La cabine se pose dans l’espace de travail."
-      },
-      {
-        "t": 4.6,
-        "n": "Porte vitrée",
-        "p": "La façade en verre garde la lumière du bureau."
-      },
-      {
-        "t": 8.7,
-        "n": "Debout",
-        "p": "Une tablette pour poser l’ordinateur pendant l’appel."
-      },
-      {
-        "t": 12.8,
-        "n": "Assis",
-        "p": "La place d’un fauteuil pour les appels plus longs."
       }
     ]
   },

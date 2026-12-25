@@ -730,6 +730,9 @@ main .wrap > picture > img { border-radius: var(--r-l); }
   .outils { right: 10px; bottom: 10px; }
   .bascule { top: 10px; } .bascule button { padding: 0 14px; font-size: 15px; gap: 6px; }
   .vue3 .astuce { left: 10px; bottom: 10px; }
+  /* Sur téléphone, les boutons passent sous la vidéo pour ne rien cacher. */
+  .cadre:has(.film:not([hidden])) { display: grid; justify-items: center; }
+  .cadre:has(.film:not([hidden])) .bascule { position: static; translate: none; margin-top: 10px; background: var(--sol); box-shadow: none; }
   .film .lire { width: 76px; height: 76px; }
   .moments { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -18px; padding: 3px 18px; } .moments button { white-space: nowrap; }
   .stage.scene ~ .bascule, .bascule { white-space: nowrap; }

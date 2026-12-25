@@ -193,7 +193,7 @@ test('accueil : 3D ou vidéo au choix, partenaires et témoignages', async ({ pa
   await page.goto('/'); const z = page.locator('[data-voir]'); await expect(z.locator('[data-rail="3d"]')).toBeVisible();
   await z.locator('label', { hasText: 'Vidéo' }).click(); await expect(z.locator('[data-rail="3d"]')).toBeHidden(); await expect(z.locator('[data-rail=video] a')).toHaveCount(4);
   await expect(page.locator('.marques img')).toHaveCount(3); await expect(page.locator('.avis figure')).toHaveCount(2);
-  await z.locator('[data-rail=video] a').first().click(); await expect(page).toHaveURL(/produit\/rhea\/#video/); await expect(page.locator('[data-film]')).toBeVisible();
+  await z.locator('[data-rail=video] a', { hasText: 'Rhea' }).click(); await expect(page).toHaveURL(/produit\/rhea\/#video/); await expect(page.locator('[data-film]')).toBeVisible();
 });
 
 test('sans WebGL : les photos restent, pas de bouton 3D mort', async ({ page }) => {
