@@ -102,7 +102,7 @@ test('accueil : postes, réglages, salle', async ({ page }) => {
   await page.goto('/'); const s = page.locator('[data-settings]'); await s.getByText('Appui-tête', { exact: true }).click(); await expect(s.locator('[data-all]')).toContainText(/\d+/); expect(await s.locator('.card').count()).toBeGreaterThan(0);
   const href = await s.locator('[data-all]').getAttribute('href'); const n = +(await s.locator('[data-all]').textContent())!.match(/\d+/)![0]; await page.goto(href!); await expect(page.locator('.grid .card:visible')).toHaveCount(n);
   await page.goto('/'); await page.locator('[name=sl]').fill('250'); await expect(page.locator('[data-ol]')).toHaveText('2,5 m'); const r = page.locator('[data-room]');
-  await expect(r.locator('.v3d.on').or(r.locator('[data-plan] svg'))).toBeVisible({ timeout: 20000 });
+  await expect(r.locator('.v3d.on:visible, [data-plan] svg:visible')).toBeVisible({ timeout: 20000 });
   await page.locator('[name=sl]').fill('600'); await expect(r.locator('[data-found]')).toContainText('Table 1 sur'); const nom = await r.locator('h3').textContent();
   await r.getByRole('button', { name: 'Table suivante' }).click(); await expect(r.locator('[data-found]')).toContainText('Table 2 sur'); await expect(r.locator('h3')).not.toHaveText(nom!);
   await expect(r.getByRole('button', { name: 'Table suivante' })).toBeFocused(); await r.locator('h3 a').click(); await expect(page).toHaveURL(/\/produit\//);
