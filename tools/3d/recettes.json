@@ -1,0 +1,8 @@
+{
+  "rhea": ["sieges.rhea", [false]],
+  "rhea-tete": ["sieges.rhea", [true]],
+  "seagull": ["sieges.seagull", []],
+  "dress-luge": ["sieges.dress", ["luge"]],
+  "dress-pivotante": ["sieges.dress", ["pivotante"]],
+  "dress-roulettes": ["sieges.dress", ["roulettes"]]
+}
