@@ -40,8 +40,8 @@ export const temoignages: Avis[] = [
   },
 ];
 
-/** Contenu fictif, pour juger la mise en page avec beaucoup de marques et d'avis. Mettre à « false » pour n'afficher que le vrai. Jamais affiché hors maquette. */
-const EXEMPLES = true;
+/** Contenu fictif, pour juger la mise en page avec beaucoup de marques et d'avis. Masqué, sauf avec PUBLIC_EXEMPLES=1. Jamais affiché hors maquette. */
+const EXEMPLES = import.meta.env.PUBLIC_EXEMPLES === '1';
 const montrer = EXEMPLES && config.maquette;
 const photos: [string, string?][] = [['3850'], ['4252'], ['3872', '50% 80%'], ['4747'], ['3443'], ['3853', '50% 60%'], ['3336', '50% 80%'], ['4262'], ['3859', '50% 80%'], ['3865', '60% 80%'], ['3856'], ['4943', '50% 80%']];
 const phrases: [string, string[], number][] = [

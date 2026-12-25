@@ -1,7 +1,7 @@
 import { matchFamily, parseDims, tablesFor } from '../lib/logic';
 import type { CColour, CRef, Sel, TableFit } from '../lib/logic';
 import type { Place, Vue } from './3d/vue';
-import { $, $$, cart, esc, fam, families, link2, openDialog, pic, productUrl, refOf, say } from './core';
+import { $, $$, cart, esc, fam, families, icon, link2, openDialog, pic, productUrl, refOf, say } from './core';
 import { cardHtml } from './card';
 import { badges, drawCart } from './shop';
 import { bientot, place3d, vue3d } from './trois';
@@ -106,28 +106,56 @@ export function settings(root: HTMLElement) {
   root.addEventListener('change', draw);
 }
 
-export function room(root: HTMLElement) {
-  const tables: (TableFit & { f: string })[] = families.filter((f) => f.c === 'tables').flatMap((f) => f.r.map((r) => { const d = parseDims(r.d); return d ? { s: f.s, f: f.n, n: f.n, r: r.r, L: d[0], W: d[1], round: d[0] === d[1] && /Ø|ronde/i.test((r.d ?? '') + f.t) } : null; }).filter((x): x is TableFit & { f: string } => !!x));
-  const inL = $<HTMLInputElement>('[name=sl]', root)!, inW = $<HTMLInputElement>('[name=sw]', root)!, svg = $('[data-plan]', root)!, out = $('[data-found]', root)!;
+/** « Une table à la taille de votre salle » : la pièce en 3D, avec les tables du catalogue qui y tiennent. */
+const TEINTE: Record<string, string> = { 'table-kono': '#4a4d50', 'table-hype': '#7a5237', 'table-bold58': '#6d4a35', 'table-bold58-carree': '#8a5f43' };
+export async function room(root: HTMLElement) {
+  type T = TableFit & { m?: string };
+  const tables: T[] = families.filter((f) => f.c === 'tables').flatMap((f) => f.r.map((r) => { const d = parseDims(r.d); return d ? { s: f.s, n: f.n, r: r.r, m: r.m, L: d[0], W: d[1], round: d[0] === d[1] && /Ø|ronde/i.test((r.d ?? '') + f.t) } : null; }).filter((x): x is NonNullable<typeof x> => !!x));
+  const inL = $<HTMLInputElement>('[name=sl]', root)!, inW = $<HTMLInputElement>('[name=sw]', root)!, box = $('[data-v3d]', root)!, plan = $('[data-plan]', root)!, out = $('[data-found]', root)!, svg = $('.cotes', root)!;
   const P = 90, m = (v: number) => (v / 100).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' m';
-  const draw = () => {
-    const L = +inL.value, W = +inW.value, fit = tablesFor(tables, L, W, P), t = fit[0];
-    $('[data-ol]', root)!.textContent = m(L); $('[data-ow]', root)!.textContent = m(W);
-    const a = Math.max(L, W), b = Math.min(L, W), wall = 14, pad = 60;
-    let s = `<rect x="${-wall / 2}" y="${-wall / 2}" width="${a + wall}" height="${b + wall}" fill="#fff" stroke="#0b0c0e" stroke-width="${wall}" stroke-linejoin="round"/><path d="M${a - 130} ${b + wall / 2}h90" stroke="#dfe7e7" stroke-width="${wall + 4}"/>`;
-    if (t) {
-      const x = (a - t.L) / 2, y = (b - t.W) / 2, seat = (cx: number, cy: number) => `<rect x="${cx - 22}" y="${cy - 22}" width="44" height="44" rx="13" fill="#a9c7c6"/>`;
-      if (t.L <= 120) s += seat(a / 2, y - 28) + seat(a / 2, y + t.W + 28) + seat(x - 28, b / 2) + seat(x + t.L + 28, b / 2);
-      else { const k = Math.floor(t.L / 72), st = t.L / k; for (let i = 0; i < k; i++) s += seat(x + st * (i + 0.5), y - 28) + seat(x + st * (i + 0.5), y + t.W + 28); }
-      s += t.round ? `<circle cx="${a / 2}" cy="${b / 2}" r="${t.L / 2}" fill="#1f5c6b"/>` : `<rect x="${x}" y="${y}" width="${t.L}" height="${t.W}" rx="10" fill="#1f5c6b"/>`;
-      s += `<text x="${a / 2}" y="${b / 2 + 10}" text-anchor="middle" font-size="${Math.min(30, t.L / 5)}" font-weight="600" fill="#fff">${t.L} × ${t.W}</text>`;
-    }
-    svg.innerHTML = `<svg viewBox="${-pad} ${-pad} ${a + pad * 2} ${b + pad * 2}" role="img" aria-label="Plan de la salle, ${m(a)} sur ${m(b)}${t ? `, avec une table de ${t.L} sur ${t.W} cm` : ''}" style="font-family:inherit">${s}</svg>`;
-    if (!t) { out.innerHTML = '<p>Avec 90 cm entre la table et les murs, aucune table du catalogue ne tient dans cette salle.</p>'; return; }
-    const f = fam(t.s)!, r = refOf(f, t.r), others = new Set(fit.filter((x) => x.s !== t.s).map((x) => x.s)).size;
-    out.innerHTML = `<a class="found" href="${productUrl(f, r)}">${pic(r.i[0], '', '104px', { max: 480 })}<span><b>${esc(f.n)}</b><span class="small mute">${esc(r.d!)}</span></span></a>${others ? `<p class="small mute" style="margin-top:12px">${others} autre${others > 1 ? 's' : ''} table${others > 1 ? 's' : ''} tien${others > 1 ? 'nent' : 't'} aussi dans cette salle.</p>` : ''}`;
+  let v: Vue | null = null, fit: T[] = [], i = 0, vu = '';
+  const dims = () => [Math.max(+inL.value, +inW.value), Math.min(+inL.value, +inW.value)];
+  /** Chaises autour de la table, en cm depuis le centre : une tous les 72 cm, et une à chaque bout des grandes tables. */
+  const chaises = (t: T) => {
+    if (t.L <= 120) { const d = t.L / 2 + 26; return [{ x: 0, z: -d, r: 0 }, { x: 0, z: d, r: 180 }, { x: -d, z: 0, r: 90 }, { x: d, z: 0, r: -90 }]; }
+    const k = Math.floor(t.L / 72), st = t.L / k, l = Array.from({ length: k }, (_, n) => (n - (k - 1) / 2) * st);
+    return [...l.flatMap((x) => [{ x, z: -t.W / 2 - 24, r: 0 }, { x, z: t.W / 2 + 24, r: 180 }]), ...(t.L >= 240 ? [{ x: -t.L / 2 - 26, z: 0, r: 90 }, { x: t.L / 2 + 26, z: 0, r: -90 }] : [])];
   };
-  root.addEventListener('input', draw); draw();
+  const trait = (a: readonly [number, number], b: readonly [number, number], t: string) => { const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, w = t.length * 8.4 + 20; return `<path d="M${a} L${b}"/><rect x="${x - w / 2}" y="${y - 14}" width="${w}" height="28" rx="14"/><text x="${x}" y="${y + 5}">${t}</text>`; };
+  const cotes = () => {
+    if (!v) return; const [a, b] = dims(), L = a / 200, W = b / 200, sz = Math.cos(v.az) >= 0 ? 1 : -1, sx = Math.sin(v.az) >= 0 ? 1 : -1, z = sz * (W + .42), x = sx * (L + .42);
+    svg.innerHTML = trait(v.projette(-L, 0, z), v.projette(L, 0, z), m(a)) + trait(v.projette(x, 0, -W), v.projette(x, 0, W), m(b));
+  };
+  const scene = () => {
+    if (!v) return; const [a, b] = dims(), t = fit[i]; v.piece(a / 100, b / 100); cotes();
+    const cle = t ? t.r : ''; if (cle === vu) return; vu = cle;
+    const ch = fam('dress-pivotante')!, r = ch.r.find((x) => x.m)!, c = r.c.find((x) => x.n === 'Bleu') ?? r.c[0], seat = place3d(r, c)!;
+    void v.show(t ? [t.m ? { id: t.m } : { id: 'table-ms-36', v: { L: t.L / 100, W: t.W / 100, round: t.round, c: TEINTE[t.s] ?? '#8a6a50' } }, ...chaises(t).map((p) => ({ ...seat, x: p.x / 100, z: p.z / 100, r: p.r }))] : []);
+  };
+  /** Sans 3D, la même chose vue de dessus. */
+  const dessin = () => {
+    const [a, b] = dims(), t = fit[i], pad = 40; let s = `<rect x="-7" y="-7" width="${a + 14}" height="${b + 14}" rx="6" fill="#f3e9da" stroke="#fff" stroke-width="14"/>`;
+    if (t) { for (const p of chaises(t)) s += `<rect x="${a / 2 + p.x - 23}" y="${b / 2 + p.z - 23}" width="46" height="46" rx="15" fill="#66869a"/>`; s += t.round ? `<circle cx="${a / 2}" cy="${b / 2}" r="${t.L / 2}" fill="#fff"/>` : `<rect x="${(a - t.L) / 2}" y="${(b - t.W) / 2}" width="${t.L}" height="${t.W}" rx="8" fill="#fff"/>`; }
+    plan.innerHTML = `<svg viewBox="${-pad} ${-pad} ${a + pad * 2} ${b + pad * 2}" role="img" aria-label="Plan de la salle, ${m(a)} sur ${m(b)}${t ? `, avec une table de ${t.L} sur ${t.W} cm` : ''}">${s}</svg>`;
+  };
+  const carte = () => {
+    const t = fit[i]; if (!t) { out.innerHTML = '<p class="vide">Aucune table du catalogue ne tient dans cette salle avec 90 cm de passage. Agrandissez la pièce, ou demandez conseil à un conseiller.</p>'; return; }
+    const f = fam(t.s)!, r = refOf(f, t.r), href = productUrl(f, r), n = chaises(t).length;
+    out.innerHTML = `<a class="ph" href="${href}" tabindex="-1" aria-hidden="true">${pic(r.i[0], '', '(min-width:1000px) 34vw, 100vw', { max: 1400 })}</a><div class="tx"><div><h3><a href="${href}">${esc(f.n)}</a></h3><p>${esc(r.d!)}. ${n} chaises sur ce plan.</p></div>${fit.length > 1 ? `<div class="fleches"><button class="rond alt" type="button" data-pas="-1" aria-label="Table précédente">${icon('left')}</button><button class="rond" type="button" data-pas="1" aria-label="Table suivante">${icon('right')}</button></div>` : ''}</div><p class="small mute">${fit.length > 1 ? `Table ${i + 1} sur ${fit.length} qui tiennent dans cette salle.` : 'La seule table du catalogue qui tient dans cette salle.'}${t.m ? '' : ' En 3D : volume simplifié.'}</p>`;
+  };
+  const draw = () => {
+    const [a, b] = dims(); $('[data-ol]', root)!.textContent = m(+inL.value); $('[data-ow]', root)!.textContent = m(+inW.value);
+    // Une table par modèle, dans sa plus grande longueur possible. Celles qui existent en 3D d'abord.
+    const vus = new Set<string>();
+    fit = tablesFor(tables, a, b, P).filter((t) => !vus.has(t.s) && vus.add(t.s)) as T[]; fit.sort((x, y) => +!!y.m - +!!x.m);
+    i = 0; carte(); if (v) scene(); else dessin();
+  };
+  root.addEventListener('input', draw);
+  out.addEventListener('click', (e) => { const p = (e.target as Element).closest<HTMLElement>('[data-pas]'); if (!p) return; const d = p.dataset.pas!; i = (i + +d + fit.length) % fit.length; carte(); $<HTMLElement>(`[data-pas="${d}"]`, out)?.focus(); say(fam(fit[i].s)!.n); if (v) scene(); else dessin(); });
+  draw();
+  await bientot(box);
+  v = await vue3d(box, { label: 'Salle de réunion en 3D.', angle: 26, hauteur: 36, marge: 1.02, salle: true, onmove: cotes });
+  if (!v) return; plan.hidden = true; scene();
 }
 
 /** « Vue 3D » ou « Vidéo » : deux façons de découvrir un produit, une rangée à la fois. */
@@ -163,7 +191,7 @@ export function rangee(root: HTMLElement) {
   p.addEventListener('scrollend', () => { if (but !== null && Math.abs(p.scrollLeft - but) < 3) pose(); });
   /* Glisser à la souris */
   let x0 = 0, s0 = 0, vx = 0, dx = 0, t = 0, tient = false, bouge = false;
-  p.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button || max() < 4 || (e.target as Element).closest('button')) return; tient = true; bouge = false; x0 = dx = e.clientX; s0 = p.scrollLeft; vx = 0; t = e.timeStamp; });
+  p.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button || max() < 4 || (e.target as Element).closest('button, canvas')) return; tient = true; bouge = false; x0 = dx = e.clientX; s0 = p.scrollLeft; vx = 0; t = e.timeStamp; });
   addEventListener('pointermove', (e) => {
     if (!tient) return;
     if (!bouge && Math.abs(e.clientX - x0) < 6) return;

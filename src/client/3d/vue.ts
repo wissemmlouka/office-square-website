@@ -1,6 +1,6 @@
 // Vue 3D d'un produit : chargée à la demande (public/3d.js), rend seulement quand quelque chose bouge.
 import {
-  AmbientLight, BackSide, BoxGeometry, Color, DataTexture, DirectionalLight, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial,
+  AmbientLight, BackSide, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DataTexture, DirectionalLight, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial,
   MeshStandardMaterial, NeutralToneMapping, NoColorSpace, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, RGBAFormat, Scene, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer,
   type Object3D, type Texture,
 } from 'three';
@@ -8,11 +8,13 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 export interface Info { o: number; c: [number, number, number]; t: [number, number, number] }
-export interface Place { id: string; x?: number; z?: number; r?: number; tints?: Record<string, string> }
+export interface Place { id: string; v?: Volume; x?: number; z?: number; r?: number; tints?: Record<string, string> }
+/** Table sans modèle 3D : un volume simple aux bonnes dimensions, en mètres. */
+export interface Volume { L: number; W: number; round?: boolean; c: string }
 export interface Options {
   base: string; infos: Record<string, Info>; poster?: HTMLElement | null; label: string;
   /** Angle de départ en degrés : 0 = face, positif = produit tourné vers sa droite. */
-  angle?: number; hauteur?: number; marge?: number; entree?: boolean; libre?: boolean; decalage?: [number, number];
+  angle?: number; hauteur?: number; marge?: number; entree?: boolean; libre?: boolean; /** Montre les produits dans une pièce, voir piece(). */ salle?: boolean; decalage?: [number, number];
   onready?: () => void; onmove?: () => void;
 }
 
@@ -47,6 +49,31 @@ const FABRICS: Record<string, { size: number; strength: number; repeat: number; 
     c: (x, y, h) => { const g = noise(x * 170, y * 5, 170), k = .84 + .1 * h + .06 * noise(x * 6, y * 2, 6) - .1 * Math.max(0, g - .62); return [Math.min(1, k * 1.02), k * .985, k * .94]; } },
 };
 
+/** Parquet : 2 m de côté, lames de 12,5 cm aux teintes et aux joints décalés. */
+function parquet() {
+  const n = 1024, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d')!, H = n / 16;
+  for (let r = 0; r < 16; r++) {
+    const o = Math.floor(hash(r, 3) * n);
+    for (let k = 0; k < 2; k++) {
+      const w = n / 2, l = 74 + hash(r, k + 7) * 9, g = o + k * w;
+      for (const d of [0, -n]) {
+        x.fillStyle = `hsl(${33 + hash(r, k) * 4} ${30 + hash(k, r) * 8}% ${l}%)`; x.fillRect(g + d, r * H, w, H);
+        for (let i = 0; i < 9; i++) { x.fillStyle = `hsl(30 32% ${l - 7}% / ${.1 + .22 * hash(i, r + k * 31)})`; x.fillRect(g + d, r * H + hash(i + k * 9, r * 5) * H, w, 1 + hash(r, i) * 2.5); }
+        x.fillStyle = 'hsl(28 25% 48% / .55)'; x.fillRect(g + d, r * H, 1.5, H);
+      }
+    }
+    x.fillStyle = 'hsl(28 25% 48% / .45)'; x.fillRect(0, r * H, n, 1.5);
+  }
+  const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
+}
+/** Volume simple d'une table : plateau et piètement. */
+function volume({ L, W, round, c }: Volume) {
+  const g = new Group(), m = new MeshStandardMaterial({ color: c, roughness: .55 }), add = (geo: BoxGeometry | CylinderGeometry, x: number, y: number) => { const o = new Mesh(geo, m); o.position.set(x, y, 0); g.add(o); };
+  if (round) { add(new CylinderGeometry(L / 2, L / 2, .03, 64), 0, .735); add(new CylinderGeometry(.05, .05, .72, 24), 0, .36); add(new CylinderGeometry(L * .3, L * .3, .015, 48), 0, .008); }
+  else { add(new BoxGeometry(L, .045, W), 0, .7275); for (const s of [-1, 1]) add(new BoxGeometry(.05, .705, W * .62), s * (L / 2 - Math.min(.45, L * .18)), .3525); }
+  return g;
+}
+
 function studio(renderer: WebGLRenderer) {
   // Studio photo : grande boîte à lumière au-dessus, deux panneaux de côté, fond clair.
   const s = new Scene(), box = new BoxGeometry(), add = (c: number, i: number, p: [number, number, number], z: [number, number, number]) => { const m = new Mesh(box, new MeshBasicMaterial({ color: new Color(c).multiplyScalar(i) })); m.position.set(...p); m.scale.set(...z); s.add(m); };
@@ -66,6 +93,7 @@ export class Vue {
   private anims = new Map<string, { from: number; to: number; t: number; d: number; set: (v: number) => void }>(); private val = new Map<string, number>(); private rest = new Map<Object3D, { p: Vector3; r: number; ry: number }>();
   private ids: Place[] = []; private aim: { az: number; po: number } | null = null; private ro: ResizeObserver; private io: IntersectionObserver; private still = matchMedia('(prefers-reduced-motion: reduce)');
   ready = false;
+  private get bas() { return this.o.salle ? .3 : -.02; }
 
   constructor(el: HTMLElement, o: Options) {
     this.el = el; this.o = o; const c = this.canvas = document.createElement('canvas'); c.className = 'v3d-c'; c.tabIndex = 0; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${o.label} Flèches du clavier pour tourner, plus et moins pour zoomer.`);
@@ -83,7 +111,8 @@ export class Vue {
 
   // ————— Modèles —————
   private fabric(k: string) { let t = this.fab.get(k); if (!t) { const f = FABRICS[k]; t = textures(f.size, f.h, f.c, f.strength, Math.min(8, this.r.capabilities.getMaxAnisotropy())); for (const x of t) x.repeat.set(6 / f.repeat, 6 / f.repeat); this.fab.set(k, t); } return t; }
-  private load(id: string) {
+  private load(id: string, v?: Volume) {
+    if (v) return Promise.resolve<Object3D>(volume(v));
     let p = cache.get(id);
     if (!p) {
       const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder);
@@ -110,17 +139,17 @@ export class Vue {
   }
   async show(places: Place[], fit = true) {
     const job = this.ids = places;
-    const got = await Promise.all(places.map((p) => this.load(p.id))); if (this.dead || job !== this.ids) return;
+    const got = await Promise.all(places.map((p) => this.load(p.id, p.v))); if (this.dead || job !== this.ids) return;
     const g = new Group();
     places.forEach((p, i) => {
-      const o = got[i].clone(true); this.dress(o, p.tints ?? {}); const w = new Group(); w.add(o); w.position.set(p.x ?? 0, 0, p.z ?? 0); w.rotation.y = (p.r ?? 0) * Math.PI / 180; g.add(w);
-      const inf = this.o.infos[p.id], sh = new Mesh(new PlaneGeometry(inf.o * 2, inf.o * 2), new MeshBasicMaterial({ transparent: true, opacity: .62, depthWrite: false, color: 0x0c1416 })); sh.rotation.x = -Math.PI / 2; sh.position.y = .001 + i * .0002; sh.renderOrder = -1; sh.visible = false; w.add(sh);
+      const o = got[i].clone(true); if (!p.v) this.dress(o, p.tints ?? {}); const w = new Group(); w.add(o); w.position.set(p.x ?? 0, 0, p.z ?? 0); w.rotation.y = (p.r ?? 0) * Math.PI / 180; g.add(w);
+      const inf = this.o.infos[p.id], cote = p.v ? [p.v.L / inf.t[0], p.v.W / inf.t[2]] : [1, 1], sh = new Mesh(new PlaneGeometry(inf.o * 2 * cote[0], inf.o * 2 * cote[1]), new MeshBasicMaterial({ transparent: true, opacity: .62, depthWrite: false, color: 0x0c1416 })); sh.rotation.x = -Math.PI / 2; sh.position.y = .001 + i * .0002; sh.renderOrder = -1; sh.visible = false; w.add(sh);
       const src = (window as unknown as { OS3DS?: Record<string, string> }).OS3DS?.[p.id] ?? `${this.o.base}3d/${p.id}.webp`;
       new TextureLoader().load(src, (t) => { t.colorSpace = SRGBColorSpace; (sh.material as MeshBasicMaterial).map = t; (sh.material as MeshBasicMaterial).needsUpdate = true; sh.visible = true; this.wake(); });
     });
     const keep = new Map(this.val); this.free(this.g); this.g.clear(); this.rest.clear(); this.g.add(g); this.val.clear();
     for (const [k, v] of keep) this.set(k, v, 0);
-    if (fit || !this.ready) this.frame(places);
+    if (!this.o.salle && (fit || !this.ready)) this.frame(places);
     this.size(); this.r.compile(this.s, this.cam);
     if (!this.ready) {
       this.ready = true; if (this.o.entree && !this.still.matches) { const to = this.az; this.az = to - 1.15; this.aim = { az: to, po: this.po }; }
@@ -140,6 +169,28 @@ export class Vue {
     for (const p of places) { const f = this.o.infos[p.id], q = Math.abs((p.r ?? 0) % 180) === 90, w = (q ? f.t[2] : f.t[0]) / 2, d = (q ? f.t[0] : f.t[2]) / 2, cx = (p.x ?? 0) + (q ? 0 : f.c[0]), cz = (p.z ?? 0) + (q ? 0 : f.c[2]); x0 = Math.min(x0, cx - w); x1 = Math.max(x1, cx + w); z0 = Math.min(z0, cz - d); z1 = Math.max(z1, cz + d); h = Math.max(h, f.t[1]); }
     this.boite = { x0, x1, z0, z1, h };
     this.box = { r: Math.hypot(x1 - x0, z1 - z0) / 2, h, c: new Vector3((x0 + x1) / 2, h * .5, (z0 + z1) / 2) }; this.target.copy(this.box.c);
+  }
+  // ————— Pièce —————
+  private room = new Group(); private murs: { m: Object3D; x: number; z: number }[] = [];
+  /** Pièce de L × W mètres : parquet et murs. Les murs du côté de l'œil s'abaissent pour laisser voir l'intérieur. */
+  piece(L: number, W: number) {
+    if (!this.room.children.length) {
+      const sol = new Mesh(new PlaneGeometry(1, 1), new MeshStandardMaterial({ map: parquet(), roughness: .72 })); sol.rotation.x = -Math.PI / 2; sol.position.y = -.004; sol.renderOrder = -2; sol.name = 'sol';
+      const socle = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ color: 0xdedcd5, roughness: .9 })); socle.name = 'socle'; this.room.add(sol, socle);
+      const mat = new MeshStandardMaterial({ color: 0xf6f4ef, roughness: .95 });
+      for (const [x, z] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const g = new Group(); for (let i = 0; i < (z === 1 ? 2 : 1); i++) g.add(new Mesh(new BoxGeometry(), mat)); this.murs.push({ m: g, x, z }); this.room.add(g); }
+      this.s.add(this.room);
+    }
+    const e = .1, H = 1.25, [sol, socle] = this.room.children as Mesh[]; sol.scale.set(L, W, 1); (sol.material as MeshStandardMaterial).map!.repeat.set(L / 2, W / 2);
+    socle.scale.set(L + 2 * e, .06, W + 2 * e); socle.position.y = -.036;
+    for (const { m, x, z } of this.murs) {
+      m.position.set(x * (L + e) / 2, 0, z * (W + e) / 2); const long = z ? L + 2 * e : W;
+      // Une porte de 90 cm dans le mur de devant.
+      const bouts = z === 1 ? [[-long / 2, L / 2 - 1.35], [L / 2 - .45, long / 2]] : [[-long / 2, long / 2]];
+      bouts.forEach(([a, b], i) => { const p = m.children[i]; p.scale.set(z ? b - a : e, H, z ? e : b - a); p.position.set(z ? (a + b) / 2 : 0, H / 2, z ? 0 : (a + b) / 2); });
+    }
+    this.boite = { x0: -L / 2, x1: L / 2, z0: -W / 2, z1: W / 2, h: H }; this.box = { r: Math.hypot(L, W) / 2, h: Math.hypot(L, W) * .52 + .9, c: new Vector3(0, .2, 0) }; this.target.copy(this.box.c);
+    this.size(); this.wake();
   }
   private size() {
     const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return;
@@ -177,7 +228,7 @@ export class Vue {
   private tick = (now: number) => {
     this.raf = 0; const dt = Math.min(50, now - this.last) / 1000; this.last = now; let more = false;
     if (this.aim) { const k = 1 - Math.exp(-dt * 4.2); this.az += (this.aim.az - this.az) * k; this.po += (this.aim.po - this.po) * k; if (Math.abs(this.aim.az - this.az) + Math.abs(this.aim.po - this.po) < .0006) this.aim = null; more = true; }
-    else if (!this.drag && Math.abs(this.vz) + Math.abs(this.vp) > .002) { this.az += this.vz * dt; this.po = clamp(this.po + this.vp * dt, -.02, 1.2); const k = Math.exp(-dt * 3.4); this.vz *= k; this.vp *= k; more = true; }
+    else if (!this.drag && Math.abs(this.vz) + Math.abs(this.vp) > .002) { this.az += this.vz * dt; this.po = clamp(this.po + this.vp * dt, this.bas, 1.2); const k = Math.exp(-dt * 3.4); this.vz *= k; this.vp *= k; more = true; }
     if (Math.abs(this.zt - this.zoom) > .0008) { this.zoom += (this.zt - this.zoom) * (1 - Math.exp(-dt * 9)); more = true; }
     for (const [k, a] of this.anims) { a.t = Math.min(1, a.t + dt * 1000 / a.d); const e = a.t < .5 ? 4 * a.t ** 3 : 1 - (-2 * a.t + 2) ** 3 / 2; a.set(a.from + (a.to - a.from) * e); if (a.t >= 1) this.anims.delete(k); more = true; }
     if (this.dirty || more) this.draw();
@@ -185,6 +236,7 @@ export class Vue {
   };
   private draw() {
     const d = this.dist * this.zoom, c = Math.cos(this.po); this.cam.position.set(this.target.x + d * Math.sin(this.az) * c, this.target.y + d * Math.sin(this.po), this.target.z + d * Math.cos(this.az) * c); this.cam.lookAt(this.target);
+    for (const w of this.murs) { const t = clamp((w.x * Math.sin(this.az) + w.z * Math.cos(this.az) + .12) / .3, 0, 1); w.m.scale.y = 1 - .94 * t * t * (3 - 2 * t); }
     this.r.render(this.s, this.cam); this.dirty = false; this.o.onmove?.();
   }
   /** Position à l'écran d'un point du modèle (en mètres), en pixels dans l'élément. */
@@ -200,7 +252,7 @@ export class Vue {
       const p = pts.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
       if (pts.size === 2) { const [a, b] = [...pts.values()], g = Math.hypot(a.x - b.x, a.y - b.y); if (gap) { this.zt = clamp(this.zt * gap / g, .55, 1.25); this.zoom = this.zt; } gap = g; this.wake(); return; }
       const dx = e.clientX - lx, dy = e.clientY - ly, dt = Math.max(8, e.timeStamp - lt) / 1000, k = Math.PI * 1.5 / Math.max(320, Math.min(900, this.el.clientWidth)); lx = e.clientX; ly = e.clientY; lt = e.timeStamp;
-      this.az -= dx * k; const vert = this.o.libre || e.pointerType === 'mouse'; if (vert) this.po = clamp(this.po + dy * k * .7, -.02, 1.2);
+      this.az -= dx * k; const vert = this.o.libre || e.pointerType === 'mouse'; if (vert) this.po = clamp(this.po + dy * k * .7, this.bas, 1.2);
       this.vz = this.vz * .6 - dx * k / dt * .4; this.vp = vert ? this.vp * .6 + dy * k * .7 / dt * .4 : 0; this.wake();
     });
     const up = (e: PointerEvent) => { pts.delete(e.pointerId); gap = 0; if (!pts.size) { this.drag = false; this.el.classList.remove('drag'); if (e.timeStamp - lt > 90) this.vz = this.vp = 0; if (this.still.matches) this.vz = this.vp = 0; this.wake(); } };
@@ -209,10 +261,10 @@ export class Vue {
     c.addEventListener('keydown', (e) => {
       const s = .26, k = e.key; if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-'].includes(k)) return; e.preventDefault(); this.el.classList.add('vu');
       if (k === '+' || k === '=') return this.zoome(.85); if (k === '-') return this.zoome(1.18);
-      const t = this.aim ?? { az: this.az, po: this.po }; const n = { az: t.az + (k === 'ArrowLeft' ? -s : k === 'ArrowRight' ? s : 0), po: clamp(t.po + (k === 'ArrowUp' ? s / 2 : k === 'ArrowDown' ? -s / 2 : 0), -.02, 1.2) };
+      const t = this.aim ?? { az: this.az, po: this.po }; const n = { az: t.az + (k === 'ArrowLeft' ? -s : k === 'ArrowRight' ? s : 0), po: clamp(t.po + (k === 'ArrowUp' ? s / 2 : k === 'ArrowDown' ? -s / 2 : 0), this.bas, 1.2) };
       if (this.still.matches) { this.az = n.az; this.po = n.po; } else this.aim = n; this.wake();
     });
   }
   libre(on: boolean) { this.o.libre = on; this.canvas.style.touchAction = on ? 'none' : 'pan-y'; }
-  destroy() { this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.io.disconnect(); this.free(this.g); this.fab.forEach((t) => t.forEach((x) => x.dispose())); this.env.dispose(); this.r.dispose(); this.canvas.remove(); this.el.classList.remove('on'); }
+  destroy() { this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.io.disconnect(); this.free(this.g); this.fab.forEach((t) => t.forEach((x) => x.dispose())); this.env.dispose(); this.r.dispose(); this.r.forceContextLoss(); this.canvas.remove(); this.el.classList.remove('on'); }
 }

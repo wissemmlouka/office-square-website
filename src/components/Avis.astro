@@ -22,7 +22,7 @@ const carte = liste.map((a, i) => ({ ...a, i, sigle: sigle(a.nom), fond: teinte[
     <div class="note"><Img id="3874" alt="" sizes="(min-width:1000px) 22vw, 100vw" pos="50% 100%" />
       <div><p class="moy"><b>{fr(moyenne, 1)}</b><span>sur 5</span></p><p class="etoiles" style={`--n:${moyenne}`} aria-hidden="true"></p><p>{vrais.length > 1 ? `Moyenne de ${vrais.length} avis clients` : '1 avis client'}</p></div>
     </div>
-    <Rangee nom="Avis clients" pas="Avis" class="lus">{carte.map((a) => <figure>
+    <Rangee nom="Avis clients" pas="Avis" class={`lus n${liste.length}`}>{carte.map((a) => <figure>
       <div class="tete"><p class="etoiles" style={`--n:${a.note}`} role="img" aria-label={`${fr(a.note)} sur 5`}></p>{a.exemple && <span class="ex">Exemple</span>}</div>
       <blockquote><p class="fort">{a.texte[0]}</p>{a.texte.length > 1 && <p class="suite">{a.texte.slice(1).join(' ')}</p>}</blockquote>
       <button class="link" type="button" data-lire-avis={a.i} hidden>Lire la suite<span class="vh"> de l’avis de {a.nom}</span></button>

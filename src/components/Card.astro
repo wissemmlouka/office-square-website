@@ -19,10 +19,10 @@ const p = f.refs.map((x) => priceOf(x.ref)).filter((x): x is number => x != null
 const packshot = meta(main).kind === 'pack';
 ---
 <article class="card" data-s={f.slug}>
-  <div class:list={['im', packshot && 'pk']}>
+  <div class:list={['im', packshot && 'pk']} data-hote>
     <Img id={main} alt="" sizes={sizes} eager={eager} max={1000} />
     {second && packshot && <Img id={second} alt="" class="two" sizes={sizes} max={1000} />}
-    {(f.refs.some((x) => TROIS[x.ref]) || VIDEOS[f.slug]) && <span class="d3s">{f.refs.some((x) => TROIS[x.ref]) && <span class="d3"><Icon name="cube" />3D</span>}{VIDEOS[f.slug] && <span class="d3"><Icon name="film" />Vidéo</span>}</span>}
+    {(f.refs.some((x) => TROIS[x.ref]) || VIDEOS[f.slug]) && <span class="d3s">{f.refs.some((x) => TROIS[x.ref]) && <button class="d3" type="button" data-tourner={f.slug} aria-pressed="false"><Icon name="turn" /><span class="lg">Faites-la tourner</span><span class="ct">3D</span><span class="ph2">Photo</span><span class="vh"> : {f.name}</span></button>}{VIDEOS[f.slug] && <span class="d3"><Icon name="film" />Vidéo</span>}</span>}
   </div>
   <button class="cmp" type="button" data-cmp={f.slug} aria-pressed="false" aria-label={`Comparer ${f.name}`}><Icon name="compare" /></button>
   <button class="fav" type="button" data-fav={f.slug} aria-pressed="false" aria-label={`Ajouter ${f.name} aux favoris`}><Icon name="heart" /></button>

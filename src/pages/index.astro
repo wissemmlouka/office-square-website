@@ -74,7 +74,7 @@ const store = { '@context': 'https://schema.org', '@type': 'FurnitureStore', nam
 
   <section class="block wrap" aria-labelledby="h-reg">
     <div class="recit" data-recit>
-      <div class="scene" style="--champ:#dfe7e8"><div class="v3d" data-v3d><img class="poster" src={`${base}3d/vignettes/rhea-tete-900.webp`} width="900" height="900" alt="Siège Rhea avec appui-tête" loading="lazy" /></div><p class="nb">Modèle 3D indicatif. Les amplitudes sont montrées pour l’exemple.</p></div>
+      <div class="scene" style="--champ:#dfe7e8"><div class="v3d" data-v3d><img class="poster" src={`${base}3d/vignettes/rhea-tete-900.webp`} width="900" height="900" alt="Siège Rhea avec appui-tête" loading="lazy" /></div><p class="astuce verre"><Icon name="turn" />Faites-la tourner</p><p class="nb">Modèle 3D indicatif. Les amplitudes sont montrées pour l’exemple.</p></div>
       <div class="pas">
         <h2 id="h-reg">Un siège se choisit par ses réglages</h2>
         {recit.map((r, i) => <button type="button" class="geste" data-geste={r.k} aria-pressed={i === 0 ? 'true' : 'false'}><b>{r.t}</b><span>{r.p}</span></button>)}
@@ -91,14 +91,17 @@ const store = { '@context': 'https://schema.org', '@type': 'FurnitureStore', nam
   <section class="block wrap" aria-labelledby="h-3d" data-voir>
     <div class="sh"><div><h2 id="h-3d">Regardez-le avant de choisir</h2><p data-mot>{n3d} produits se tournent en 3D, sous tous les angles.</p></div>
       <div class="seg" role="radiogroup" aria-label="Présentation"><label><input type="radio" name="voir" value="3d" checked /><span><Icon name="cube" />Vue 3D</span></label><label><input type="radio" name="voir" value="video" /><span><Icon name="film" />Vidéo</span></label></div></div>
-    <Rangee rail="3d" nom="Produits en 3D" pas="Produits" class="defile">{tourner.map(({ f, m, c }) => <a href={url(`/produit/${f.slug}/#3d`)} style={`--champ:${c}${/^(poste|bureau|coral)/.test(m) ? ';--z:1.32' : ''}`}><img src={`${base}3d/vignettes/${m}-480.webp`} srcset={`${base}3d/vignettes/${m}-480.webp 480w, ${base}3d/vignettes/${m}-900.webp 900w`} sizes="(min-width:1000px) 23vw, (min-width:700px) 36vw, 72vw" width="900" height="900" alt="" loading="lazy" /><span><b>{f.name}</b><i class="rond" aria-hidden="true"><Icon name="cube" /></i></span></a>)}</Rangee>
+    <Rangee rail="3d" nom="Produits en 3D" pas="Produits" class="defile">{tourner.map(({ f, m, c }) => <div class="p3" style={`--champ:${c}${/^(poste|bureau|coral)/.test(m) ? ';--z:1.32' : ''}`}>
+      <div class="im3" data-hote><img src={`${base}3d/vignettes/${m}-480.webp`} srcset={`${base}3d/vignettes/${m}-480.webp 480w, ${base}3d/vignettes/${m}-900.webp 900w`} sizes="(min-width:1000px) 23vw, (min-width:700px) 36vw, 72vw" width="900" height="900" alt="" loading="lazy" /><button class="astuce verre" type="button" data-tourner={f.slug} data-m={m} aria-pressed="false"><Icon name="turn" />Faites-la tourner<span class="vh"> : {f.name}</span></button></div>
+      <a href={url(`/produit/${f.slug}/#3d`)}><b>{f.name}</b><i class="rond" aria-hidden="true"><Icon name="right" /></i></a>
+    </div>)}</Rangee>
     <Rangee rail="video" nom="Produits en vidéo" pas="Vidéos" class="defile clips" hidden>{Object.entries(VIDEOS).map(([s, v]) => <a href={url(`/produit/${s}/#video`)}><img src={`${base}videos/${v.affiche}`} width={v.l} height={v.h} alt="" loading="lazy" /><i class="verre">{duree(v.s)}</i><span><b>{family(s)!.name}</b><i class="rond" aria-hidden="true"><Icon name="lire" /></i></span></a>)}</Rangee>
   </section>
 
   <section class="block wrap" aria-labelledby="h-compo" data-composer>
     <div class="sh"><div><h2 id="h-compo">Combien de postes à équiper ?</h2><p>Choisissez le nombre de places et le siège, le compte est fait pour vous.</p></div></div>
     <div class="compo">
-      <div class="scene" style="--champ:#dce5e4"><div class="v3d" data-v3d><img class="poster" src={`${base}3d/vignettes/poste-h0-4-900.webp`} width="900" height="900" alt="Bureau partagé 4 places" loading="lazy" /></div></div>
+      <div class="scene" style="--champ:#dce5e4"><div class="v3d" data-v3d><img class="poster" src={`${base}3d/vignettes/poste-h0-4-900.webp`} width="900" height="900" alt="Bureau partagé 4 places" loading="lazy" /></div><p class="astuce verre"><Icon name="turn" />Faites-la tourner</p></div>
       <div class="side">
         <fieldset><legend>Nombre de places</legend><div class="chips">{[2, 4, 6].map((n) => <label class="chip"><input type="radio" name="cn" value={n} checked={n === 4} />{n} places</label>)}</div></fieldset>
         <fieldset><legend>Siège</legend><div class="chips">{chairs.map((f, i) => <label class="chip"><input type="radio" name="cs" value={f.slug} checked={i === 0} />{court(f.name)}</label>)}</div></fieldset>
@@ -129,9 +132,9 @@ const store = { '@context': 'https://schema.org', '@type': 'FurnitureStore', nam
       <div class="ctl">
         <label class="range"><span>Longueur de la salle</span><output data-ol>6,0 m</output><input type="range" name="sl" min="250" max="800" step="10" value="600" /></label>
         <label class="range"><span>Largeur de la salle</span><output data-ow>3,6 m</output><input type="range" name="sw" min="250" max="600" step="10" value="360" /></label>
-        <div data-found aria-live="polite"></div>
+        <div class="trouve" data-found></div>
       </div>
-      <div class="dessin" data-plan></div>
+      <div class="scene dessin"><div class="v3d" data-v3d><svg class="cotes" aria-hidden="true"></svg></div><p class="astuce verre"><Icon name="turn" />Faites-la tourner</p><div class="plan2" data-plan></div></div>
     </div>
   </section>
 
