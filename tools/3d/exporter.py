@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
 import importlib
 
-def ao(samples=48, dist=.35):
+def ao(samples=48, dist=.35, bas=.34):
     s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = samples; s.render.bake.target = 'VERTEX_COLORS'
     w = bpy.data.worlds.new('w'); s.world = w; w.light_settings.distance = dist
     bpy.ops.mesh.primitive_plane_add(size=12); sol = bpy.context.object
@@ -17,7 +17,7 @@ def ao(samples=48, dist=.35):
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
         bpy.ops.object.bake(type='AO')
         n = len(a.data); c = np.empty(n * 4, np.float32); a.data.foreach_get('color', c); c = c.reshape(-1, 4)
-        v = np.clip(c[:, 0], 0, 1) ** .8; v = .34 + .66 * v; c[:, 0] = c[:, 1] = c[:, 2] = v; c[:, 3] = 1; a.data.foreach_set('color', c.ravel())
+        v = np.clip(c[:, 0], 0, 1) ** .8; v = bas + (1 - bas) * v; c[:, 0] = c[:, 1] = c[:, 2] = v; c[:, 3] = 1; a.data.foreach_set('color', c.ravel())
     return sol
 
 def ombre(sol, path, res=256):
@@ -37,7 +37,7 @@ if __name__ == '__main__':
     ref, args = json.load(open(os.path.join(os.path.dirname(__file__), 'recettes.json')))[nom]; mod, fn = ref.split('.'); getattr(importlib.import_module(mod), fn)(*args)
     for o in bpy.context.scene.objects:
         if not o.parent: o.matrix_world = Matrix.Rotation(math.pi, 4, 'Z') @ o.matrix_world   # l'avant regarde la caméra dans le visualiseur
-    bpy.context.view_layer.update(); finish(); sol = ao(); o, half = ombre(sol, None); bpy.data.objects.remove(sol)
+    bpy.context.view_layer.update(); finish(); sol = ao(bas=.34 if mod == 'sieges' else .52); o, half = ombre(sol, None); bpy.data.objects.remove(sol)
     np.save(f'{out}/{nom}-ombre.npy', (o * 255).astype(np.uint8))
     bpy.ops.export_scene.gltf(filepath=f'{out}/{nom}.glb', export_format='GLB', export_yup=True, export_apply=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_texcoords=True, export_normals=True, export_materials='EXPORT', export_animations=False, export_cameras=False, export_lights=False)
     P = [o.matrix_world @ v.co for o in bpy.data.objects if o.type == 'MESH' for v in o.data.vertices]
